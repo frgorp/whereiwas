@@ -1,0 +1,517 @@
+/* ==========================================================================
+   Theme 07 — Mononoke Ancient Forest (Princess Mononoke)
+   Deep woodland gouache: rich dark cedar-moss top bar, drawer header, and
+   modal headers (#243E32 with warm cream text #F6F0E2) contrasted against
+   warm birch-parchment cards (#F5EFE2), deep pine ink (#192D24), crimson
+   clay-seal CTA (#B53B2E) & red wax-seal accents, and misty moss map filter.
+   ========================================================================== */
+
+:root {
+  /* Warm Birch-Parchment Card & Body Surfaces */
+  --bg-parchment: #f5efe2;
+  --bg-paper: #faf5ea;
+  --bg-sand: #ebe2ce;
+  --bg-sand-deep: #dcd0b8;
+  --bg-glass: rgba(245, 239, 226, 0.92);
+  --bg-glass-strong: rgba(250, 245, 234, 0.96);
+
+  /* Deep Pine Canopy Ink (Contrast >= 12:1 on Birch Parchment) */
+  --ink-primary: #192d24;
+  --ink-secondary: #3e574b;
+  --ink-muted: #526b5e;
+  --ink-inverse: #f6f0e2;
+
+  /* Crimson Clay-Seal & Deep Moss Accents */
+  --accent-coral: #b53b2e;
+  --accent-primary: #b53b2e;       /* San's crimson clay seal (AA >= 5.3:1 w/ cream text) */
+  --accent-primary-hover: #972e23;
+  --accent-primary-soft: rgba(181, 59, 46, 0.14);
+
+  --accent-meadow: #3f7358;
+  --accent-forest: #244a38;
+  --accent-forest-soft: rgba(47, 110, 82, 0.15);
+
+  --accent-cerulean: #3e6f84;
+  --accent-ocean: #2a5466;
+  --accent-ocean-soft: rgba(62, 111, 132, 0.15);
+
+  --accent-ochre: #b88430;
+  --accent-amber: #865c19;
+  --accent-amber-soft: rgba(184, 132, 48, 0.16);
+
+  --accent-danger: #a83226;
+  --accent-danger-soft: rgba(168, 50, 38, 0.13);
+
+  --cinema-surface: #172821;
+  --cinema-surface-elevated: #223b30;
+  --cinema-gold: #f0d79c;
+
+  /* Organic Bark & Moss Rules */
+  --border-hairline: rgba(25, 45, 36, 0.18);
+  --border-medium: rgba(25, 45, 36, 0.32);
+  --border-paper-lip: rgba(250, 245, 234, 0.78);
+  --border-focus: rgba(181, 59, 46, 0.55);
+
+  --shadow-xs: 0 1px 3px rgba(18, 34, 27, 0.1);
+  --shadow-sm: 0 4px 12px rgba(18, 34, 27, 0.13), 0 1px 3px rgba(18, 34, 27, 0.08);
+  --shadow-float: 0 12px 30px rgba(15, 29, 23, 0.22), 0 2px 8px rgba(15, 29, 23, 0.12);
+  --shadow-pin: 0 8px 18px rgba(14, 28, 22, 0.32), 0 2px 5px rgba(14, 28, 22, 0.18);
+
+  /* Ancient Cedar-Moss Canopy Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 40% 170% at 8% -15%, rgba(74, 124, 98, 0.42), transparent 64%),
+    radial-gradient(ellipse 35% 155% at 54% 120%, rgba(184, 132, 48, 0.18), transparent 62%),
+    radial-gradient(ellipse 36% 155% at 94% 0%, rgba(181, 59, 46, 0.24), transparent 64%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 75% 110% at 8% 0%, rgba(74, 124, 98, 0.42), transparent 65%),
+    radial-gradient(ellipse 72% 105% at 94% 12%, rgba(181, 59, 46, 0.22), transparent 64%),
+    radial-gradient(ellipse 68% 90% at 52% 112%, rgba(184, 132, 48, 0.16), transparent 64%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 65% 130% at 8% 0%, rgba(74, 124, 98, 0.42), transparent 66%),
+    radial-gradient(ellipse 60% 125% at 92% 10%, rgba(181, 59, 46, 0.24), transparent 66%);
+
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+}
+
+/* Misty Emerald-Moss Ancient Forest Map Toning */
+.map-canvas {
+  background: #d7e2d5;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: sepia(0.18) saturate(1.1) brightness(0.95) contrast(1.02) hue-rotate(22deg);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 74% 74% at 50% 50%, transparent 52%, rgba(36, 62, 50, 0.24) 100%),
+    var(--paper-grain);
+  opacity: 0.78;
+}
+
+/* ==========================================================================
+   Dark Cedar-Moss Top Bar (#243E32) w/ Crisp Warm Cream Typography (#F6F0E2)
+   ========================================================================== */
+
+.top-bar {
+  background-color: rgba(36, 62, 50, 0.94);
+  background-image: var(--wash-topbar), var(--paper-grain);
+  border: 1px solid rgba(246, 240, 226, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 240, 226, 0.14),
+    0 12px 32px rgba(15, 29, 23, 0.28);
+  color: #f6f0e2;
+}
+
+.brand-lockup,
+.brand-title {
+  color: #f6f0e2;
+}
+
+.brand-mark {
+  background: linear-gradient(145deg, #c64537 0%, #9b2d21 100%);
+  color: #fff8ee;
+  border: 1.5px solid rgba(246, 240, 226, 0.35);
+  box-shadow: 0 3px 10px rgba(181, 59, 46, 0.42);
+}
+
+/* High-contrast Birch-Parchment Inputs Nestled Inside Dark Cedar Top Bar */
+.top-bar .search-field__icon {
+  color: #3e574b;
+}
+
+.top-bar .search-field__input,
+.top-bar .select-field__control {
+  background-color: #f6f0e2;
+  color: #192d24;
+  border: 1px solid rgba(246, 240, 226, 0.35);
+  box-shadow: 0 1px 4px rgba(13, 25, 20, 0.2);
+}
+
+.top-bar .search-field__input::placeholder {
+  color: #526b5e;
+}
+
+.top-bar .search-field__input:focus,
+.top-bar .select-field__control:focus {
+  border-color: #e6a875;
+  box-shadow: 0 0 0 3px rgba(240, 215, 156, 0.28);
+}
+
+.top-bar .search-field__clear {
+  color: #3e574b;
+}
+
+.top-bar .select-field__control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23192D24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Crisp Cream Icon & Ghost Buttons in Dark Top Bar */
+.top-bar .icon-btn,
+.top-bar .btn--ghost {
+  background: rgba(246, 240, 226, 0.12);
+  color: #f6f0e2;
+  border-color: rgba(246, 240, 226, 0.24);
+  box-shadow: none;
+}
+
+.top-bar .icon-btn:hover,
+.top-bar .btn--ghost:hover {
+  background: rgba(246, 240, 226, 0.22);
+  border-color: rgba(246, 240, 226, 0.42);
+  color: #ffffff;
+}
+
+.top-bar .icon-btn[aria-expanded="true"] {
+  background: rgba(246, 240, 226, 0.24);
+  border-color: rgba(240, 215, 156, 0.55);
+  color: #fffaf0;
+}
+
+/* Crimson Clay-Seal CTA */
+.btn--primary,
+.draft-bar__btn--primary {
+  background: linear-gradient(135deg, #c24234 0%, #9f2e22 100%);
+  color: #fff9f0;
+  border: 1px solid rgba(255, 232, 212, 0.26);
+  box-shadow: 0 3px 10px rgba(159, 46, 34, 0.42), inset 0 1px 0 rgba(255, 242, 228, 0.28);
+}
+
+.btn--primary:hover,
+.draft-bar__btn--primary:hover {
+  background: linear-gradient(135deg, #b3382b 0%, #8c261b 100%);
+  box-shadow: 0 5px 14px rgba(159, 46, 34, 0.5);
+}
+
+/* Floating Style Switcher & Status Pill — Matching Dark Cedar Glass */
+.map-style-switcher {
+  background-color: rgba(36, 62, 50, 0.92);
+  border: 1px solid rgba(246, 240, 226, 0.2);
+  box-shadow: inset 0 1px 0 rgba(246, 240, 226, 0.12), var(--shadow-float);
+}
+
+.map-style-btn {
+  color: #d6e1d7;
+}
+
+.map-style-btn:hover {
+  color: #ffffff;
+  background: rgba(246, 240, 226, 0.12);
+}
+
+.map-style-btn.is-active {
+  background: #f5efe2;
+  color: #192d24;
+  box-shadow: 0 2px 6px rgba(14, 27, 21, 0.28);
+}
+
+.status-pill {
+  background-color: rgba(36, 62, 50, 0.92);
+  background-image:
+    radial-gradient(ellipse 80% 140% at 10% 50%, rgba(181, 59, 46, 0.24), transparent 65%),
+    var(--paper-grain);
+  border: 1px solid rgba(240, 215, 156, 0.34);
+  color: #f6f0e2;
+  box-shadow: inset 0 1px 0 rgba(246, 240, 226, 0.12), var(--shadow-sm);
+}
+
+.status-pill:hover {
+  background-color: rgba(44, 76, 61, 0.96);
+  border-color: rgba(240, 215, 156, 0.55);
+}
+
+.status-pill__dot {
+  background: #e5b869;
+  box-shadow: 0 0 0 3px rgba(229, 184, 105, 0.28);
+}
+
+/* ==========================================================================
+   Travel Journal Drawer — Dark Cedar-Moss Header + Warm Birch-Parchment Body
+   ========================================================================== */
+
+.journal-drawer {
+  background-color: rgba(243, 236, 221, 0.94);
+  border: 1px solid rgba(36, 62, 50, 0.32);
+  box-shadow: 0 14px 34px rgba(15, 29, 23, 0.24);
+}
+
+.journal-drawer__header {
+  background-color: #243e32;
+  background-image: var(--wash-drawer-header), var(--paper-grain);
+  border-bottom: 2px solid rgba(181, 59, 46, 0.55);
+  box-shadow: 0 4px 12px rgba(18, 34, 27, 0.16);
+  color: #f6f0e2;
+}
+
+.journal-drawer__heading {
+  color: #f6f0e2;
+}
+
+.journal-drawer__meta {
+  color: #d6e2d8;
+}
+
+.journal-drawer__header .icon-btn {
+  background: rgba(246, 240, 226, 0.12);
+  color: #f6f0e2;
+  border-color: rgba(246, 240, 226, 0.24);
+}
+
+.journal-drawer__header .icon-btn:hover {
+  background: rgba(246, 240, 226, 0.22);
+  color: #ffffff;
+}
+
+.journal-drawer__header .text-link-btn {
+  color: #f2cf94;
+}
+
+.journal-drawer__header .text-link-btn:hover {
+  background: rgba(242, 207, 148, 0.18);
+}
+
+.journal-drawer__header .segmented-mini {
+  background: rgba(16, 30, 24, 0.54);
+  border-color: rgba(246, 240, 226, 0.18);
+}
+
+.journal-drawer__header .segmented-mini__btn {
+  color: #d6e2d8;
+}
+
+.journal-drawer__header .segmented-mini__btn.is-active {
+  background: #f5efe2;
+  color: #192d24;
+}
+
+.journal-drawer__header .journal-trip-select {
+  background-color: #f6f0e2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23192D24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  border: 1px solid rgba(246, 240, 226, 0.38);
+  color: #192d24;
+  box-shadow: 0 1px 4px rgba(13, 25, 20, 0.22);
+}
+
+.journal-drawer__header .journal-trip-select:hover {
+  background-color: #fbf7ed;
+  border-color: rgba(240, 215, 156, 0.65);
+}
+
+.journal-drawer__header .journal-trip-select:focus {
+  border-color: #e6a875;
+  box-shadow: 0 0 0 3px rgba(240, 215, 156, 0.28);
+}
+
+.journal-drawer__header .journal-trip-row__dot {
+  box-shadow: 0 0 0 2px rgba(246, 240, 226, 0.45);
+}
+
+/* Warm Birch-Parchment Cards Below */
+.journal-card {
+  background: #f9f4e9;
+  border: 1px solid rgba(36, 62, 50, 0.2);
+  box-shadow: 0 2px 7px rgba(25, 45, 36, 0.08), inset 0 1px 0 rgba(255, 252, 245, 0.85);
+}
+
+.journal-card:hover {
+  background: #fdf9f0;
+  border-color: rgba(36, 62, 50, 0.42);
+}
+
+.journal-card__thumb-wrap {
+  background: #ebe2ce;
+  border-color: rgba(36, 62, 50, 0.24);
+}
+
+.media-chip--video {
+  background: rgba(181, 59, 46, 0.13);
+  color: #9f2e22;
+}
+
+.media-chip--private {
+  background: rgba(36, 62, 50, 0.14);
+  color: #192d24;
+}
+
+/* Welcoming Empty State — Warm Birch-Parchment Sanctuary Card */
+.empty-state--welcome {
+  background-color: #faf5ea;
+  background-image:
+    radial-gradient(ellipse 80% 65% at 15% 0%, rgba(47, 110, 82, 0.12), transparent 65%),
+    radial-gradient(ellipse 70% 65% at 90% 100%, rgba(181, 59, 46, 0.08), transparent 65%);
+  border: 1.5px dashed rgba(36, 62, 50, 0.34);
+  color: var(--ink-primary);
+}
+
+.empty-state--welcome .empty-state__icon {
+  background: #243e32;
+  color: #f6f0e2;
+  border: 1.5px solid rgba(181, 59, 46, 0.55);
+}
+
+.empty-state--welcome .empty-state__title {
+  color: var(--ink-primary);
+}
+
+.empty-state--welcome .empty-state__desc,
+.empty-state--welcome .empty-state__hint {
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   Modals & Viewer — Signature Dark Cedar-Moss Canopy Headers + Birch Body
+   ========================================================================== */
+
+.modal-dialog,
+.viewer-sheet,
+.pin-viewer {
+  background-color: #f5efe2;
+  border: 1px solid rgba(36, 62, 50, 0.36);
+  box-shadow: 0 24px 60px rgba(13, 25, 20, 0.38);
+}
+
+.modal-header,
+.viewer-topbar {
+  background-color: #243e32;
+  background-image: var(--wash-modal-header), var(--paper-grain);
+  border-bottom: 2px solid rgba(181, 59, 46, 0.58);
+  color: #f6f0e2;
+}
+
+.modal-header .eyebrow {
+  color: #f0d79c;
+}
+
+.modal-header .modal-title {
+  color: #f6f0e2;
+}
+
+.modal-header .icon-btn,
+.viewer-topbar .icon-btn,
+.viewer-topbar .btn--ghost {
+  background: rgba(246, 240, 226, 0.13);
+  color: #f6f0e2;
+  border-color: rgba(246, 240, 226, 0.26);
+  box-shadow: none;
+}
+
+.modal-header .icon-btn:hover,
+.viewer-topbar .icon-btn:hover,
+.viewer-topbar .btn--ghost:hover {
+  background: rgba(246, 240, 226, 0.24);
+  color: #ffffff;
+}
+
+.viewer-topbar .viewer-counter {
+  color: #d6e2d8;
+}
+
+.modal-footer {
+  background: #f0e8d7;
+  border-top-color: rgba(36, 62, 50, 0.2);
+}
+
+/* Watercolor Theme Picker Cards on Birch Body */
+.theme-card {
+  background: #faf5ea;
+  border: 1.5px solid rgba(36, 62, 50, 0.22);
+  color: var(--ink-primary);
+}
+
+.theme-card:hover {
+  background: #fdfaf2;
+  border-color: rgba(36, 62, 50, 0.45);
+}
+
+.theme-card.is-active {
+  border-color: #b53b2e;
+  background:
+    radial-gradient(ellipse 90% 100% at 0% 0%, rgba(181, 59, 46, 0.1), transparent 65%),
+    #fdfaf2;
+  box-shadow: 0 0 0 1.5px rgba(181, 59, 46, 0.28), var(--shadow-xs);
+}
+
+.theme-card__name {
+  color: var(--ink-primary);
+}
+
+.theme-card__tagline {
+  color: var(--ink-secondary);
+}
+
+.theme-card__check {
+  background: #b53b2e;
+  color: #fff9f0;
+}
+
+/* Crimson Clay-Seal & Deep Cedar Woodland Pins & Clusters */
+.wiw-pin__frame {
+  background: #f6f0e2;
+  border-width: 2.5px;
+  overflow: visible;
+  box-shadow:
+    0 0 0 2px #f6f0e2,
+    0 0 0 4.5px rgba(36, 62, 50, 0.34),
+    var(--shadow-pin);
+}
+
+.wiw-pin__badge {
+  background: #b53b2e;
+  color: #fff9f0;
+  border: 2px solid #f6f0e2;
+  box-shadow: 0 2px 7px rgba(159, 46, 34, 0.42);
+}
+
+.wiw-pin--video .wiw-pin__badge {
+  background: #b53b2e;
+}
+
+.wiw-pin--private .wiw-pin__badge {
+  background: #243e32;
+  color: #f0d79c;
+  border-color: #f6f0e2;
+}
+
+.wiw-pin__label {
+  background: rgba(25, 45, 36, 0.95);
+  color: #f6f0e2;
+  border-color: rgba(240, 215, 156, 0.35);
+}
+
+.wiw-cluster {
+  overflow: hidden;
+  border-width: 2.5px;
+  background: #f6f0e2;
+  box-shadow:
+    0 0 0 3px #f6f0e2,
+    0 0 0 6.5px rgba(36, 62, 50, 0.4),
+    var(--shadow-pin);
+}
+
+/* Leaflet Zoom Controls — Dark Cedar Match */
+.map-canvas .leaflet-control-zoom {
+  border: 1px solid rgba(246, 240, 226, 0.24) !important;
+  background: rgba(36, 62, 50, 0.94) !important;
+}
+
+.map-canvas .leaflet-control-zoom a {
+  background: rgba(36, 62, 50, 0.94) !important;
+  color: #f6f0e2 !important;
+  border-bottom-color: rgba(246, 240, 226, 0.16) !important;
+}
+
+.map-canvas .leaflet-control-zoom a:hover {
+  background: #2f5242 !important;
+  color: #ffffff !important;
+}

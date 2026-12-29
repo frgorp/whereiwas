@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Theme 10 — Arrietty Botanical Herbarium
+   Pressed-flower field journal: tactile oatmeal-linen paper with woven grain,
+   pressed-fern olive, chamomile gold & dried-berry washes, double-ruled
+   archival specimen frames & classic EB Garamond display serif.
+   ========================================================================== */
+
+:root {
+  --bg-parchment: #f4ede0;
+  --bg-paper: #faf5ea;
+  --bg-sand: #ebe1ce;
+  --bg-sand-deep: #dfd2ba;
+  --bg-glass: rgba(244, 237, 224, 0.92);
+  --bg-glass-strong: rgba(250, 245, 234, 0.96);
+
+  /* Deep Herbarium Walnut-Moss Ink (High WCAG Contrast) */
+  --ink-primary: #2a2820;
+  --ink-secondary: #565244;
+  --ink-muted: #656051;
+  --ink-inverse: #faf5ea;
+
+  /* Pressed-Flower & Dried-Botanical Accents */
+  --accent-coral: #a65363;
+  --accent-primary: #934252;
+  --accent-primary-hover: #7c3543;
+  --accent-primary-soft: rgba(166, 83, 99, 0.14);
+
+  --accent-meadow: #5a7a4c;
+  --accent-forest: #405b34;
+  --accent-forest-soft: rgba(90, 122, 76, 0.16);
+
+  --accent-cerulean: #4f7577;
+  --accent-ocean: #385a5c;
+  --accent-ocean-soft: rgba(79, 117, 119, 0.15);
+
+  --accent-ochre: #d4a442;
+  --accent-amber: #8a6418;
+  --accent-amber-soft: rgba(212, 164, 66, 0.2);
+
+  --cinema-surface: #252b22;
+  --cinema-surface-elevated: #313a2d;
+  --cinema-gold: #eed28d;
+
+  /* Archival Pressed-Fern & Sepia Rules */
+  --border-hairline: rgba(76, 88, 62, 0.22);
+  --border-medium: rgba(76, 88, 62, 0.36);
+  --border-paper-lip: rgba(250, 245, 234, 0.88);
+  --border-focus: rgba(158, 74, 90, 0.5);
+
+  --shadow-xs: 0 1px 3px rgba(42, 40, 32, 0.09);
+  --shadow-sm: 0 4px 12px rgba(42, 40, 32, 0.11), 0 1px 3px rgba(42, 40, 32, 0.06);
+  --shadow-float: 0 10px 28px rgba(42, 40, 32, 0.16), 0 2px 6px rgba(42, 40, 32, 0.08);
+  --shadow-pin: 0 7px 18px rgba(42, 40, 32, 0.28), 0 2px 5px rgba(42, 40, 32, 0.16);
+
+  /* Tactile Oatmeal-Linen Paper Grain (richer visible weave for herbarium feel) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34  0 0 0 0 0.29  0 0 0 0 0.19  0 0 0 0.125 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Botanical Pressed-Fern, Chamomile & Dried-Berry Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 38% 165% at 8% 0%, rgba(90, 122, 76, 0.25), transparent 68%),
+    radial-gradient(ellipse 36% 160% at 50% 115%, rgba(212, 164, 66, 0.22), transparent 66%),
+    radial-gradient(ellipse 32% 160% at 94% 5%, rgba(166, 83, 99, 0.2), transparent 66%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 78% 105% at 10% 0%, rgba(90, 122, 76, 0.28), transparent 68%),
+    radial-gradient(ellipse 70% 95% at 92% 15%, rgba(212, 164, 66, 0.24), transparent 66%),
+    radial-gradient(ellipse 68% 90% at 62% 110%, rgba(166, 83, 99, 0.18), transparent 66%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 65% 130% at 6% 0%, rgba(90, 122, 76, 0.24), transparent 66%),
+    radial-gradient(ellipse 60% 120% at 92% 12%, rgba(166, 83, 99, 0.2), transparent 66%),
+    radial-gradient(ellipse 52% 110% at 50% 110%, rgba(212, 164, 66, 0.2), transparent 64%);
+
+  --font-serif: "EB Garamond", Georgia, serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+}
+
+/* Soft Botanical Olive-Cream Map Toning */
+.map-canvas {
+  background: #e6dfd0;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: sepia(0.26) saturate(0.96) brightness(1.01) contrast(0.94) hue-rotate(12deg);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 74% 74% at 50% 50%, transparent 52%, rgba(226, 214, 190, 0.42) 100%),
+    var(--paper-grain);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 200px 200px;
+  opacity: 0.85;
+}
+
+/* Classic EB Garamond Optical Scale Calibration */
+.brand-title {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.journal-drawer__heading {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.journal-card__title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.viewer-title {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.modal-title {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.theme-card__name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Vintage Archival Herbarium Double-Bordered Surfaces */
+.top-bar {
+  border-color: rgba(90, 122, 76, 0.34);
+  box-shadow:
+    inset 0 0 0 3px rgba(250, 245, 234, 0.65),
+    inset 0 0 0 4px rgba(90, 122, 76, 0.16),
+    var(--shadow-float);
+}
+
+.brand-mark {
+  border-radius: 8px;
+  background: linear-gradient(140deg, #658856 0%, #49663c 100%);
+  border: 1px solid rgba(250, 245, 234, 0.4);
+  box-shadow: 0 2px 8px rgba(73, 102, 60, 0.34);
+}
+
+/* Dried-Berry Botanical CTA & Pressed-Herb Pills */
+.btn--primary {
+  background: linear-gradient(135deg, #a65060 0%, #8b3c4b 100%);
+  border-color: rgba(112, 42, 56, 0.3);
+  box-shadow: 0 2px 8px rgba(147, 66, 82, 0.3), inset 0 1px 0 rgba(250, 245, 234, 0.25);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(135deg, #954352 0%, #78303e 100%);
+}
+
+.search-field__input,
+.select-field__control {
+  border-radius: 8px;
+  background-color: #faf5ea;
+  border-color: rgba(90, 122, 76, 0.28);
+}
+
+.status-pill {
+  border-color: rgba(212, 164, 66, 0.48);
+  background-image:
+    linear-gradient(90deg, rgba(212, 164, 66, 0.22), rgba(90, 122, 76, 0.14)),
+    var(--paper-grain);
+}
+
+.status-pill__dot {
+  background: #d4a442;
+  box-shadow: 0 0 0 3px rgba(212, 164, 66, 0.26);
+}
+
+/* Vintage Specimen-Card Journal Drawer, Cards & Welcome State */
+.journal-drawer {
+  border-color: rgba(90, 122, 76, 0.34);
+  box-shadow:
+    inset 0 0 0 3px rgba(250, 245, 234, 0.52),
+    inset 0 0 0 4px rgba(90, 122, 76, 0.15),
+    var(--shadow-float);
+}
+
+.journal-drawer__header {
+  border-bottom: 2px double rgba(90, 122, 76, 0.32);
+  box-shadow: none;
+}
+
+.journal-trip-select {
+  border-radius: 8px;
+  background-color: #faf5ea;
+  border-color: rgba(90, 122, 76, 0.3);
+  color: var(--ink-primary);
+}
+
+.journal-trip-select:hover {
+  border-color: rgba(158, 74, 90, 0.48);
+  background-color: #fdf9f0;
+}
+
+.journal-card {
+  background: #faf5ea;
+  border: 1px solid rgba(90, 122, 76, 0.32);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2.5px #faf5ea,
+    inset 0 0 0 3.5px rgba(90, 122, 76, 0.16),
+    var(--shadow-xs);
+}
+
+.journal-card::before {
+  width: 3px;
+  top: 6px;
+  bottom: 6px;
+}
+
+.journal-card:hover {
+  background: #fdf9f0;
+  border-color: rgba(158, 74, 90, 0.45);
+  box-shadow:
+    inset 0 0 0 2.5px #fdf9f0,
+    inset 0 0 0 3.5px rgba(158, 74, 90, 0.2),
+    0 6px 16px rgba(42, 40, 32, 0.12);
+}
+
+.journal-card__thumb-wrap {
+  background: #efe6d4;
+  border-radius: 6px;
+  border: 1px solid rgba(90, 122, 76, 0.34);
+}
+
+.journal-card__thumb {
+  border-radius: 4px;
+}
+
+.media-chip {
+  border-radius: 5px;
+}
+
+.media-chip--video {
+  background: rgba(166, 83, 99, 0.15);
+  color: #823241;
+}
+
+.media-chip--album {
+  background: rgba(90, 122, 76, 0.16);
+  color: #3a552f;
+}
+
+.empty-state--welcome {
+  background-color: #faf5ea;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(90, 122, 76, 0.18), transparent 70%),
+    radial-gradient(ellipse 75% 48% at 90% 95%, rgba(212, 164, 66, 0.18), transparent 70%);
+  border: 1px solid rgba(90, 122, 76, 0.36);
+  box-shadow:
+    inset 0 0 0 3px #faf5ea,
+    inset 0 0 0 4px rgba(90, 122, 76, 0.18),
+    var(--shadow-sm);
+}
+
+/* Modals & Archival Double-Bordered Theme Picker Cards */
+.modal-dialog,
+.viewer-sheet {
+  border-color: rgba(90, 122, 76, 0.34);
+}
+
+.modal-header,
+.viewer-topbar {
+  border-bottom: 2px double rgba(90, 122, 76, 0.28);
+}
+
+.theme-card {
+  background: #faf5ea;
+  border-color: rgba(90, 122, 76, 0.3);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px #faf5ea,
+    inset 0 0 0 3px rgba(90, 122, 76, 0.14),
+    var(--shadow-xs);
+}
+
+.theme-card:hover {
+  background: #fdf9f0;
+  border-color: rgba(158, 74, 90, 0.48);
+}
+
+.theme-card.is-active {
+  border-color: #934252;
+  background-image: radial-gradient(ellipse 85% 110% at 0% 0%, rgba(166, 83, 99, 0.15), transparent 72%);
+  box-shadow: 0 0 0 1.5px #934252, var(--shadow-sm);
+}
+
+/* Archival Specimen-Mounted Pins & Botanical Pigment Clusters (preserving Leaflet guardrails) */
+.wiw-pin__frame {
+  background: #faf5ea;
+  border-radius: 8px;
+  padding: 4px;
+  border: 2px solid var(--pin-accent);
+  box-shadow:
+    0 0 0 2px #faf5ea,
+    0 0 0 3.5px rgba(90, 122, 76, 0.42),
+    var(--shadow-pin);
+}
+
+.wiw-pin__thumb,
+.leaflet-container .wiw-pin__thumb {
+  border-radius: 4px;
+}
+
+.wiw-pin--acl .wiw-pin__frame,
+.wiw-pin__frame--icon {
+  background: radial-gradient(circle at 30% 28%, #faf5ea 0%, #eae0cb 72%, color-mix(in srgb, var(--pin-accent) 20%, #eae0cb) 100%);
+  box-shadow:
+    inset 0 0 0 2.5px rgba(250, 245, 234, 0.85),
+    inset 0 0 0 3.5px rgba(90, 122, 76, 0.28),
+    0 0 0 2px #faf5ea,
+    var(--shadow-pin);
+}
+
+.wiw-cluster {
+  overflow: hidden;
+  background: #faf5ea;
+  box-shadow:
+    0 0 0 3px #faf5ea,
+    0 0 0 4.5px rgba(90, 122, 76, 0.44),
+    0 0 0 8px color-mix(in srgb, var(--pin-accent) 24%, transparent),
+    var(--shadow-pin);
+}
+
+.wiw-cluster__count {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 18px;
+}
+
+/* Botanical Greenhouse-Night Private Cinema Card */
+.video-private-poster {
+  background-image:
+    radial-gradient(circle 1.3px at 16% 24%, rgba(238, 210, 141, 0.85), transparent),
+    radial-gradient(circle 1px at 82% 20%, rgba(238, 210, 141, 0.72), transparent),
+    radial-gradient(ellipse 65% 60% at 80% 15%, rgba(90, 122, 76, 0.28), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 22% 85%, rgba(166, 83, 99, 0.2), transparent 70%),
+    linear-gradient(155deg, #323c2c 0%, #252b22 58%, #1a1f18 100%);
+}

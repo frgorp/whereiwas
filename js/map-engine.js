@@ -2,10 +2,11 @@
  * Where I Was — Map-Provider-Agnostic Map Engine
  *
  * Supports:
- *  - Google Maps JavaScript API (with custom OverlayView HTML markers, plus optional
- *    AdvancedMarkerElement when a Cloud Map ID is configured and the marker library is available)
- *  - Interactive Demo Map fallback using Leaflet + CartoDB Voyager / Esri imagery & topo tiles
- *    loaded lazily from CDN (with a lightweight built-in fallback if offline)
+ *  - Google Maps JavaScript API (with custom OverlayView HTML markers, Ghibli watercolor
+ *    roadmap styling, plus optional AdvancedMarkerElement when a Cloud Map ID is configured)
+ *  - Interactive Demo Map fallback using Leaflet + keyless Esri basemaps (World Street,
+ *    World Imagery, Reference Labels, World Topo) loaded lazily from CDN (with a lightweight
+ *    built-in fallback if offline)
  *  - Graceful fallback on missing API key, script load failure/timeout, or window.gm_authFailure
  *  - Fast Web-Mercator screen-space clustering + automatic spiderfy for coincident pins
  *  - Pick-location mode with crosshair cursor, temporary marker, and Escape cancellation
@@ -15,8 +16,136 @@
 
 const DEFAULT_CENTER = Object.freeze({ lat: 24, lng: 12 });
 const DEFAULT_ZOOM = 2.5;
-const DEFAULT_ACCENT = "#C85A32";
+const DEFAULT_ACCENT = "#D46A4C";
 const DEFAULT_STYLE = "roadmap";
+
+/**
+ * Hand-painted Studio Ghibli–inspired watercolor palette for Google Maps roadmap mode.
+ * Applied only when mapTypeId === "roadmap" and no custom Cloud Map ID is active.
+ */
+const GHIBLI_WATERCOLOR_MAP_STYLES = Object.freeze([
+  {
+    elementType: "geometry",
+    stylers: [{ color: "#F5EEDB" }],
+  },
+  {
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#2C433B" }],
+  },
+  {
+    elementType: "labels.text.stroke",
+    stylers: [{ color: "#FBF6EB" }, { weight: 2.5 }],
+  },
+  {
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#A5D3E6" }],
+  },
+  {
+    featureType: "water",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#386375" }],
+  },
+  {
+    featureType: "water",
+    elementType: "labels.text.stroke",
+    stylers: [{ color: "#EAF5FA" }, { weight: 2 }],
+  },
+  {
+    featureType: "landscape.natural",
+    elementType: "geometry",
+    stylers: [{ color: "#F3ECD7" }],
+  },
+  {
+    featureType: "landscape.natural.terrain",
+    elementType: "geometry",
+    stylers: [{ color: "#E2E6C5" }],
+  },
+  {
+    featureType: "landscape.man_made",
+    elementType: "geometry",
+    stylers: [{ color: "#EFE6D0" }],
+  },
+  {
+    featureType: "poi",
+    elementType: "labels.icon",
+    stylers: [{ visibility: "off" }],
+  },
+  {
+    featureType: "poi.business",
+    stylers: [{ visibility: "off" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "geometry",
+    stylers: [{ color: "#B7D5A3" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#35583D" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry.fill",
+    stylers: [{ color: "#E8C784" }],
+  },
+  {
+    featureType: "road.highway",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#D2AC62" }],
+  },
+  {
+    featureType: "road.arterial",
+    elementType: "geometry.fill",
+    stylers: [{ color: "#E8C784" }],
+  },
+  {
+    featureType: "road.arterial",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#DEC189" }],
+  },
+  {
+    featureType: "road.local",
+    elementType: "geometry.fill",
+    stylers: [{ color: "#FFFBF0" }],
+  },
+  {
+    featureType: "road.local",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#E8DFC8" }],
+  },
+  {
+    featureType: "road",
+    elementType: "labels.icon",
+    stylers: [{ visibility: "off" }],
+  },
+  {
+    featureType: "transit.line",
+    elementType: "geometry",
+    stylers: [{ color: "#C8BFA9" }],
+  },
+  {
+    featureType: "transit.station",
+    elementType: "labels.icon",
+    stylers: [{ saturation: -45 }, { lightness: 10 }],
+  },
+  {
+    featureType: "administrative.country",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#7E978B" }, { weight: 1.1 }],
+  },
+  {
+    featureType: "administrative.province",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#A7B8AE" }, { weight: 0.7 }],
+  },
+  {
+    featureType: "administrative.locality",
+    elementType: "labels.text.fill",
+    stylers: [{ color: "#22342E" }],
+  },
+]);
 
 const MAX_FIT_ZOOM = 13;
 const CLUSTER_DISABLE_ZOOM = 14;
@@ -132,9 +261,9 @@ function ensureBaseStyles() {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: rgba(200, 90, 50, 0.22);
-  border: 2.5px solid #C85A32;
-  box-shadow: 0 2px 10px rgba(28, 36, 43, 0.35);
+  background: rgba(212, 106, 76, 0.24);
+  border: 2.5px solid #D46A4C;
+  box-shadow: 0 2px 10px rgba(34, 52, 46, 0.34);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -145,23 +274,24 @@ function ensureBaseStyles() {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #C85A32;
-  border: 2px solid #FFFFFF;
+  background: #D46A4C;
+  border: 2px solid #FBF6EB;
 }
 @keyframes wiw-pick-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(200, 90, 50, 0.45), 0 2px 10px rgba(28, 36, 43, 0.3); }
-  70% { box-shadow: 0 0 0 12px rgba(200, 90, 50, 0), 0 2px 10px rgba(28, 36, 43, 0.3); }
-  100% { box-shadow: 0 0 0 0 rgba(200, 90, 50, 0), 0 2px 10px rgba(28, 36, 43, 0.3); }
+  0% { box-shadow: 0 0 0 0 rgba(212, 106, 76, 0.45), 0 2px 10px rgba(34, 52, 46, 0.28); }
+  70% { box-shadow: 0 0 0 12px rgba(212, 106, 76, 0), 0 2px 10px rgba(34, 52, 46, 0.28); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 106, 76, 0), 0 2px 10px rgba(34, 52, 46, 0.28); }
 }
 .wiw-offline-map {
   position: relative;
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(circle at 25% 25%, rgba(212, 198, 175, 0.35), transparent 55%),
-    repeating-linear-gradient(0deg, rgba(28, 36, 43, 0.04) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(90deg, rgba(28, 36, 43, 0.04) 0 1px, transparent 1px 64px),
-    #EAE4D7;
+    radial-gradient(circle at 24% 26%, rgba(165, 211, 230, 0.36), transparent 52%),
+    radial-gradient(circle at 76% 70%, rgba(183, 213, 163, 0.32), transparent 50%),
+    repeating-linear-gradient(0deg, rgba(34, 52, 46, 0.04) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(34, 52, 46, 0.04) 0 1px, transparent 1px 64px),
+    #F5EEDB;
   user-select: none;
   overflow: hidden;
   cursor: grab;
@@ -172,15 +302,16 @@ function ensureBaseStyles() {
 .wiw-offline-map[data-style="satellite"],
 .wiw-offline-map[data-style="hybrid"] {
   background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 64px),
-    #1F2E36;
+    repeating-linear-gradient(0deg, rgba(251, 246, 235, 0.05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(251, 246, 235, 0.05) 0 1px, transparent 1px 64px),
+    #1E2E35;
 }
 .wiw-offline-map[data-style="terrain"] {
   background:
-    repeating-linear-gradient(0deg, rgba(45, 75, 58, 0.06) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(90deg, rgba(45, 75, 58, 0.06) 0 1px, transparent 1px 64px),
-    #E3E8DC;
+    radial-gradient(circle at 30% 35%, rgba(183, 213, 163, 0.34), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(44, 67, 59, 0.05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(44, 67, 59, 0.05) 0 1px, transparent 1px 64px),
+    #E6EEDB;
 }
 .wiw-offline-map__layer {
   position: absolute;
@@ -202,10 +333,10 @@ function ensureBaseStyles() {
 .wiw-offline-map__zoom button {
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(28, 36, 43, 0.18);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.94);
-  color: #1C242B;
+  border: 1px solid rgba(48, 72, 62, 0.22);
+  border-radius: 8px;
+  background: rgba(251, 246, 235, 0.94);
+  color: #22342E;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -283,6 +414,12 @@ function normalizeZoom(zoom, fallback = DEFAULT_ZOOM) {
 function normalizeStyle(style) {
   const key = typeof style === "string" ? style.trim().toLowerCase() : "";
   return VALID_STYLES.has(key) ? key : DEFAULT_STYLE;
+}
+
+function normalizeCustomMapStyles(styles) {
+  if (Array.isArray(styles)) return styles;
+  if (styles === null) return null;
+  return GHIBLI_WATERCOLOR_MAP_STYLES;
 }
 
 function getPinCoords(pin) {
@@ -1134,7 +1271,11 @@ function createHtmlOverlayClass(gmaps, fallbackHostEl) {
   };
 }
 
-async function createGoogleMapsAdapter(containerEl, gmaps, { center, zoom, mapId, style, onZoomOrIdle, onClick }) {
+async function createGoogleMapsAdapter(
+  containerEl,
+  gmaps,
+  { center, zoom, mapId, style, customMapStyles, onZoomOrIdle, onClick }
+) {
   const canvasEl = document.createElement("div");
   canvasEl.className = "wiw-map-canvas wiw-map-canvas--google";
   containerEl.appendChild(canvasEl);
@@ -1158,10 +1299,13 @@ async function createGoogleMapsAdapter(containerEl, gmaps, { center, zoom, mapId
     }
   }
 
+  let activeStyleKey = normalizeStyle(style);
+  let activeCustomStyles = normalizeCustomMapStyles(customMapStyles);
+
   const mapOptions = {
     center: { lat: center.lat, lng: center.lng },
     zoom,
-    mapTypeId: resolveGMapTypeId(gmaps, style),
+    mapTypeId: resolveGMapTypeId(gmaps, activeStyleKey),
     mapTypeControl: false,
     streetViewControl: false,
     fullscreenControl: false,
@@ -1175,6 +1319,8 @@ async function createGoogleMapsAdapter(containerEl, gmaps, { center, zoom, mapId
   }
   if (trimmedMapId) {
     mapOptions.mapId = trimmedMapId;
+  } else if (activeStyleKey === "roadmap" && activeCustomStyles) {
+    mapOptions.styles = activeCustomStyles;
   }
 
   const map = new gmaps.Map(canvasEl, mapOptions);
@@ -1357,7 +1503,20 @@ async function createGoogleMapsAdapter(containerEl, gmaps, { center, zoom, mapId
   };
 
   const setMapStyle = (nextStyle) => {
-    map.setMapTypeId?.(resolveGMapTypeId(gmaps, nextStyle));
+    activeStyleKey = normalizeStyle(nextStyle);
+    map.setMapTypeId?.(resolveGMapTypeId(gmaps, activeStyleKey));
+    if (!trimmedMapId) {
+      map.setOptions?.({
+        styles: activeStyleKey === "roadmap" ? activeCustomStyles : null,
+      });
+    }
+  };
+
+  const setCustomMapStyles = (nextStyles) => {
+    activeCustomStyles = normalizeCustomMapStyles(nextStyles);
+    if (!trimmedMapId && activeStyleKey === "roadmap") {
+      map.setOptions?.({ styles: activeCustomStyles });
+    }
   };
 
   const setPickCursor = (enabled) => {
@@ -1397,6 +1556,7 @@ async function createGoogleMapsAdapter(containerEl, gmaps, { center, zoom, mapId
     panTo,
     fitBounds,
     setMapStyle,
+    setCustomMapStyles,
     setPickCursor,
     destroy,
   };
@@ -1590,8 +1750,8 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
   const panTo = (lat, lng, targetZoom) => {
     const currentZoom = map.getZoom();
     const nextZoom = Number.isFinite(targetZoom) ? targetZoom : currentZoom;
-    const zoomDelta = Math.abs(nextZoom - currentZoom);
-    const shouldAnimate = zoomDelta <= 1.5;
+    const shouldAnimate = nextZoom === currentZoom;
+    map.stop();
     map.setView([lat, lng], nextZoom, {
       animate: shouldAnimate,
       duration: 0.35,
@@ -1627,6 +1787,11 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
       resizeObserver.disconnect();
       resizeObserver = null;
     }
+    try {
+      map.stop();
+    } catch {
+      // Ignore if map already stopped
+    }
     map.off("zoomend", onZoomEnd);
     map.off("click", onMapClick);
     clearPickMarker();
@@ -1650,6 +1815,7 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
     panTo,
     fitBounds,
     setMapStyle,
+    setCustomMapStyles: () => {},
     setPickCursor,
     destroy,
   };
@@ -1904,6 +2070,7 @@ function createOfflineDemoAdapter(containerEl, { center, zoom, style, onZoomOrId
     setMapStyle: (nextStyle) => {
       canvasEl.dataset.style = normalizeStyle(nextStyle);
     },
+    setCustomMapStyles: () => {},
     setPickCursor: () => {},
     destroy,
   };
@@ -1945,6 +2112,7 @@ export async function createMapController(containerEl, options = {}) {
       ? { ...options.tripColorMap }
       : {};
   let currentStyle = DEFAULT_STYLE;
+  let currentCustomMapStyles = normalizeCustomMapStyles(options.customMapStyles);
   let currentPins = [];
   let validPinEntries = [];
   let selectedPinId = null;
@@ -2234,6 +2402,7 @@ export async function createMapController(containerEl, options = {}) {
         zoom: viewport.zoom,
         mapId: currentMapId,
         style: currentStyle,
+        customMapStyles: currentCustomMapStyles,
         onZoomOrIdle: renderMarkers,
         onClick: handleMapClick,
       });
@@ -2361,7 +2530,14 @@ export async function createMapController(containerEl, options = {}) {
   function setMapStyle(style) {
     if (destroyed) return;
     currentStyle = normalizeStyle(style);
+    container.dataset.mapStyle = currentStyle;
     adapter?.setMapStyle(currentStyle);
+  }
+
+  function setCustomMapStyles(stylesArray) {
+    if (destroyed) return;
+    currentCustomMapStyles = normalizeCustomMapStyles(stylesArray);
+    adapter?.setCustomMapStyles?.(currentCustomMapStyles);
   }
 
   function setPickLocationMode(enabled, onPick) {
@@ -2401,11 +2577,14 @@ export async function createMapController(containerEl, options = {}) {
     authFailureListeners.delete(onRuntimeAuthFailure);
     document.removeEventListener("keydown", handleEscapeKey);
     container.classList.remove("wiw-map--picking");
+    delete container.dataset.mapStyle;
     teardownAdapter();
     currentPins = [];
     validPinEntries = [];
     selectedPinId = null;
   }
+
+  container.dataset.mapStyle = currentStyle;
 
   await initializeEngine({
     apiKey: currentApiKey,
@@ -2419,6 +2598,7 @@ export async function createMapController(containerEl, options = {}) {
     panToPin,
     fitToPins,
     setMapStyle,
+    setCustomMapStyles,
     setPickLocationMode,
     reloadWithApiKey,
     getMode,

@@ -1,0 +1,326 @@
+/* ==========================================================================
+   Theme 02 — Kiki's Coastal Harbor (Kiki's Delivery Service)
+   Sun-baked Mediterranean stucco cream, Adriatic cobalt-blue & terracotta
+   roof watercolor washes, vibrant crimson bakery-ribbon CTAs, coastal azure
+   map toning, and crisp dashed postage-stamp frames on cards & pins.
+   ========================================================================== */
+
+:root {
+  /* Mediterranean Stucco Cream & Coastal Surfaces */
+  --bg-parchment: #fdf9f2;
+  --bg-paper: #fffdf9;
+  --bg-sand: #f2e8d7;
+  --bg-sand-deep: #e6d7be;
+  --bg-glass: rgba(253, 249, 242, 0.9);
+  --bg-glass-strong: rgba(255, 253, 249, 0.95);
+
+  /* Harbor Navy Ink Typography (WCAG AA/AAA) */
+  --ink-primary: #1a2f42;
+  --ink-secondary: #3e5a73;
+  --ink-muted: #556f86;
+  --ink-inverse: #fffdf9;
+
+  /* Crimson Bakery Ribbon & Adriatic Cobalt Accents */
+  --accent-coral: #c84736;
+  --accent-primary: #c03f2e;
+  --accent-primary-hover: #a43223;
+  --accent-primary-soft: rgba(200, 71, 54, 0.14);
+
+  --accent-cerulean: #2c6aa0;
+  --accent-ocean: #225684;
+  --accent-ocean-soft: rgba(44, 106, 160, 0.14);
+
+  --accent-meadow: #5b8e6d;
+  --accent-forest: #356747;
+  --accent-forest-soft: rgba(91, 142, 109, 0.14);
+
+  --accent-ochre: #e09f4b;
+  --accent-amber: #966118;
+  --accent-amber-soft: rgba(224, 159, 75, 0.18);
+
+  --cinema-surface: #1b2c40;
+  --cinema-surface-elevated: #243b55;
+  --cinema-gold: #f8de9d;
+
+  /* Coastal Ink & Stucco Borders */
+  --border-hairline: rgba(44, 106, 160, 0.2);
+  --border-medium: rgba(44, 106, 160, 0.34);
+  --border-paper-lip: rgba(255, 253, 249, 0.92);
+  --border-focus: rgba(200, 71, 54, 0.52);
+
+  --shadow-float: 0 12px 30px rgba(26, 47, 66, 0.15), 0 2px 8px rgba(44, 106, 160, 0.08);
+  --shadow-pin: 0 8px 20px rgba(26, 47, 66, 0.28), 0 2px 5px rgba(26, 47, 66, 0.16);
+
+  /* Bold Adriatic Cobalt & Terracotta Roof Watercolor Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 46% 170% at 6% -15%, rgba(44, 106, 160, 0.26), transparent 64%),
+    radial-gradient(ellipse 36% 150% at 54% 120%, rgba(224, 159, 75, 0.18), transparent 62%),
+    radial-gradient(ellipse 42% 170% at 96% -10%, rgba(200, 71, 54, 0.22), transparent 64%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 80% 105% at 6% -5%, rgba(44, 106, 160, 0.28), transparent 64%),
+    radial-gradient(ellipse 75% 95% at 96% 10%, rgba(200, 71, 54, 0.2), transparent 64%),
+    radial-gradient(ellipse 68% 90% at 52% 110%, rgba(224, 159, 75, 0.18), transparent 64%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 65% 130% at 6% 0%, rgba(44, 106, 160, 0.22), transparent 65%),
+    radial-gradient(ellipse 58% 125% at 94% 5%, rgba(200, 71, 54, 0.19), transparent 65%),
+    radial-gradient(ellipse 52% 110% at 50% 112%, rgba(224, 159, 75, 0.16), transparent 64%);
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+/* Coastal Azure Sunlit Map Filter (Roadmap & Terrain Only) */
+.map-canvas {
+  background: #dcebf5;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: saturate(1.26) brightness(1.04) contrast(0.97) hue-rotate(4deg) sepia(0.06);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 76% 76% at 50% 50%, transparent 56%, rgba(44, 106, 160, 0.16) 100%),
+    radial-gradient(ellipse 60% 55% at 92% 8%, rgba(224, 159, 75, 0.13), transparent 70%),
+    var(--paper-grain);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 220px 220px;
+  opacity: 0.68;
+}
+
+.map-canvas[data-map-style="satellite"] .leaflet-tile-pane,
+.map-canvas[data-map-style="hybrid"] .leaflet-tile-pane {
+  filter: none;
+}
+
+.map-canvas[data-map-style="satellite"]::after,
+.map-canvas[data-map-style="hybrid"]::after {
+  display: none;
+}
+
+/* Top Bar with Crimson Bakery Ribbon Top Accent */
+.top-bar {
+  border-color: rgba(44, 106, 160, 0.24);
+  box-shadow:
+    inset 0 2.5px 0 0 rgba(200, 71, 54, 0.78),
+    inset 0 0 0 1px var(--border-paper-lip),
+    var(--shadow-float);
+}
+
+.brand-mark {
+  background: linear-gradient(140deg, #d9513f 0%, #b53424 100%);
+  box-shadow: 0 2px 9px rgba(200, 71, 54, 0.4), inset 0 0 0 1.5px rgba(255, 245, 224, 0.35);
+}
+
+.brand-title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Vibrant Crimson Bakery-Ribbon Primary CTA */
+.btn--primary,
+.draft-bar__btn--primary {
+  background: linear-gradient(135deg, #d44d3b 0%, #b83525 100%);
+  border-color: rgba(128, 32, 20, 0.28);
+  color: #fffdf9;
+  box-shadow: 0 3px 10px rgba(200, 71, 54, 0.34), inset 0 1px 0 rgba(255, 250, 240, 0.3);
+}
+
+.btn--primary:hover,
+.draft-bar__btn--primary:hover {
+  background: linear-gradient(135deg, #c23f2e 0%, #9f2b1c 100%);
+  box-shadow: 0 5px 15px rgba(200, 71, 54, 0.42), inset 0 1px 0 rgba(255, 250, 240, 0.3);
+}
+
+/* Harbor Cobalt Active Switchers */
+.map-style-btn.is-active {
+  background: #2c6aa0;
+  color: #fffdf9;
+  box-shadow: 0 2px 6px rgba(44, 106, 160, 0.28);
+}
+
+.status-pill {
+  border-color: rgba(44, 106, 160, 0.34);
+  background-image:
+    radial-gradient(ellipse 80% 140% at 10% 50%, rgba(44, 106, 160, 0.16), transparent 65%),
+    var(--paper-grain);
+}
+
+.status-pill__dot {
+  background: #c84736;
+  box-shadow: 0 0 0 3px rgba(200, 71, 54, 0.22);
+}
+
+/* Travel Journal Drawer — Adriatic Sky & Dashed Postage-Stamp Cards */
+.journal-drawer {
+  border-color: rgba(44, 106, 160, 0.24);
+  box-shadow:
+    inset 0 2.5px 0 0 rgba(44, 106, 160, 0.72),
+    inset 0 0 0 1px var(--border-paper-lip),
+    var(--shadow-float);
+}
+
+.journal-drawer__header {
+  border-bottom: 1.5px dashed rgba(44, 106, 160, 0.26);
+}
+
+.journal-card {
+  border-radius: 10px;
+  border: 1px solid rgba(44, 106, 160, 0.22);
+  outline: 1px dashed rgba(44, 106, 160, 0.26);
+  outline-offset: -4px;
+  background: #fffdf9;
+  padding: 11px 12px 11px 15px;
+}
+
+.journal-card::before {
+  width: 4px;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 0 3px 3px 0;
+}
+
+.journal-card:hover {
+  border-color: rgba(200, 71, 54, 0.45);
+  outline-color: rgba(200, 71, 54, 0.36);
+  background: #fffcf6;
+}
+
+.journal-card.is-selected {
+  outline-color: var(--trip-color, #c84736);
+}
+
+.journal-card__thumb-wrap {
+  border-radius: 8px;
+  padding: 3px;
+  border: 1px dashed rgba(44, 106, 160, 0.35);
+  background: #fdf8ee;
+}
+
+.journal-card__thumb {
+  border-radius: 5px;
+}
+
+/* Settings Theme Picker & Welcoming Empty State */
+.theme-card {
+  background: #fffdf9;
+  border-color: rgba(44, 106, 160, 0.22);
+  color: var(--ink-primary);
+}
+
+.theme-card:hover {
+  border-color: rgba(200, 71, 54, 0.48);
+  background: #fffaf2;
+}
+
+.theme-card.is-active {
+  border-color: #c84736;
+  background: linear-gradient(140deg, rgba(44, 106, 160, 0.08) 0%, rgba(200, 71, 54, 0.08) 100%);
+  box-shadow: 0 0 0 1px rgba(200, 71, 54, 0.35), var(--shadow-xs);
+}
+
+.theme-card__check {
+  background: #c84736;
+  color: #fffdf9;
+}
+
+.empty-state.empty-state--welcome {
+  background-color: #fffdf9;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 12% 0%, rgba(44, 106, 160, 0.14), transparent 68%),
+    radial-gradient(ellipse 70% 65% at 92% 100%, rgba(200, 71, 54, 0.12), transparent 68%);
+  border: 1.5px dashed rgba(44, 106, 160, 0.32);
+}
+
+.empty-state__icon {
+  background: rgba(44, 106, 160, 0.13);
+  color: #2c6aa0;
+}
+
+/* Postage-Stamp Map Pins & Harbor Clusters (Preserving Leaflet Guardrails) */
+.wiw-pin__frame {
+  border-radius: 10px;
+  padding: 4px;
+  background: #fffdf9;
+  border: 2.5px solid var(--pin-accent);
+  outline: 1px dashed rgba(255, 253, 249, 0.92);
+  outline-offset: -2.5px;
+  box-shadow:
+    0 0 0 2.5px #fffdf9,
+    0 0 0 4px rgba(44, 106, 160, 0.28),
+    var(--shadow-pin);
+  overflow: visible;
+}
+
+.wiw-pin__thumb,
+.leaflet-container .wiw-pin__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.wiw-pin--acl .wiw-pin__frame,
+.wiw-pin__frame--icon {
+  border-radius: 50%;
+  outline: 1.5px dashed rgba(44, 106, 160, 0.32);
+  outline-offset: -5px;
+}
+
+.wiw-pin__label {
+  background: rgba(26, 47, 66, 0.95);
+  border-color: rgba(224, 159, 75, 0.4);
+}
+
+.wiw-cluster {
+  overflow: hidden;
+  border: 2.5px solid #2c6aa0;
+  background: #fffdf9;
+  box-shadow:
+    0 0 0 3px #fffdf9,
+    0 0 0 6px rgba(200, 71, 54, 0.32),
+    var(--shadow-pin);
+}
+
+.wiw-cluster__thumb,
+.leaflet-container .wiw-cluster__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+}
+
+.select-field__control,
+.journal-drawer__header .journal-trip-select {
+  background-color: #fffdf9;
+  color: #1a2f42;
+  border-color: rgba(44, 106, 160, 0.28);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A2F42' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.journal-drawer__header .journal-trip-select:hover {
+  border-color: rgba(44, 106, 160, 0.48);
+  background-color: #fffcf6;
+}
+
+.journal-drawer__header .journal-trip-select:focus {
+  border-color: #c84736;
+  box-shadow: 0 0 0 3px rgba(200, 71, 54, 0.16);
+}

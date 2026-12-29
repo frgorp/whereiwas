@@ -1,0 +1,727 @@
+/* ==========================================================================
+   Theme 03 — Spirited Away Bathhouse Twilight (Spirited Away)
+   Atmospheric dusk/night sumi-indigo watercolor panels, glowing warm
+   rice-paper ink (#FBF0D9), vermilion lacquer red CTAs (#D94632), glowing
+   lantern-gold highlights (#F2B84B), twilight lantern-lit map toning, and
+   luminous amber lantern halos around pins & clusters.
+   ========================================================================== */
+
+:root {
+  /* Deep Sumi-Indigo Twilight Wash Surfaces */
+  --bg-parchment: #182030;
+  --bg-paper: #212b3f;
+  --bg-sand: #2a364e;
+  --bg-sand-deep: #34435f;
+  --bg-glass: rgba(24, 31, 46, 0.92);
+  --bg-glass-strong: rgba(30, 39, 57, 0.96);
+
+  /* Glowing Warm Rice-Paper Typography (High Contrast >= 7:1) */
+  --ink-primary: #fbf0d9;
+  --ink-secondary: #d6c7aa;
+  --ink-muted: #adb8cb;
+  --ink-inverse: #fff9ee;
+
+  /* Vermilion Lacquer & Lantern Gold Accents */
+  --accent-coral: #e45642;
+  --accent-primary: #d94632;
+  --accent-primary-hover: #eb5a46;
+  --accent-primary-soft: rgba(217, 70, 50, 0.24);
+
+  --accent-ochre: #f2b84b;
+  --accent-amber: #f7ca6e;
+  --accent-amber-soft: rgba(242, 184, 75, 0.2);
+
+  --accent-meadow: #5ab3aa;
+  --accent-forest: #7fd0c7;
+  --accent-forest-soft: rgba(90, 179, 170, 0.2);
+
+  --accent-cerulean: #6ba8d6;
+  --accent-ocean: #8fc4ec;
+  --accent-ocean-soft: rgba(107, 168, 214, 0.2);
+
+  --accent-danger: #ff8577;
+  --accent-danger-soft: rgba(217, 70, 50, 0.24);
+
+  --cinema-surface: #121826;
+  --cinema-surface-elevated: #1c2538;
+  --cinema-gold: #f7cb6f;
+
+  /* Lantern-Gold Rim & Ink Borders */
+  --border-hairline: rgba(242, 184, 75, 0.22);
+  --border-medium: rgba(242, 184, 75, 0.38);
+  --border-paper-lip: rgba(251, 240, 217, 0.1);
+  --border-focus: rgba(242, 184, 75, 0.65);
+
+  --shadow-xs: 0 2px 5px rgba(6, 9, 16, 0.34);
+  --shadow-sm: 0 6px 16px rgba(6, 9, 16, 0.42), 0 1px 4px rgba(6, 9, 16, 0.28);
+  --shadow-float: 0 16px 40px rgba(4, 7, 14, 0.58), 0 0 22px rgba(242, 184, 75, 0.08);
+  --shadow-modal: 0 28px 70px rgba(3, 5, 10, 0.72), 0 0 28px rgba(242, 184, 75, 0.12);
+  --shadow-pin: 0 8px 22px rgba(4, 7, 14, 0.58), 0 0 14px rgba(242, 184, 75, 0.38);
+
+  /* Fine Sumi Washi Paper Grain (subtle warm gold-tinted fiber) */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.96  0 0 0 0 0.84  0 0 0 0 0.58  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Lantern Glow & Vermilion Bridge Twilight Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 40% 170% at 6% 0%, rgba(217, 70, 50, 0.28), transparent 64%),
+    radial-gradient(ellipse 38% 160% at 50% 115%, rgba(242, 184, 75, 0.18), transparent 64%),
+    radial-gradient(ellipse 38% 160% at 95% 0%, rgba(90, 179, 170, 0.18), transparent 64%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 78% 105% at 10% 0%, rgba(217, 70, 50, 0.28), transparent 65%),
+    radial-gradient(ellipse 72% 100% at 92% 18%, rgba(242, 184, 75, 0.22), transparent 65%),
+    radial-gradient(ellipse 68% 95% at 50% 112%, rgba(90, 179, 170, 0.15), transparent 66%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 62% 125% at 8% 0%, rgba(217, 70, 50, 0.26), transparent 65%),
+    radial-gradient(ellipse 58% 125% at 92% 10%, rgba(242, 184, 75, 0.22), transparent 65%);
+
+  --font-serif: "Shippori Mincho", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background-color: #131926;
+  color: var(--ink-primary);
+}
+
+a {
+  color: #f5c362;
+}
+
+code {
+  background: #141b29;
+  color: #f7cb6f;
+  border-color: rgba(242, 184, 75, 0.24);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 184, 75, 0.28);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 184, 75, 0.48);
+}
+
+/* Twilight Indigo Lantern-Lit Map Filter (Roadmap & Terrain Only) */
+.map-canvas {
+  background: #151e30;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: invert(0.88) hue-rotate(196deg) saturate(1.38) brightness(0.87) contrast(1.04) sepia(0.16);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 65% 58% at 52% 48%, rgba(242, 184, 75, 0.08), transparent 68%),
+    radial-gradient(ellipse 78% 78% at 50% 50%, transparent 50%, rgba(12, 17, 29, 0.48) 100%),
+    var(--paper-grain);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 220px 220px;
+  mix-blend-mode: normal;
+  opacity: 0.9;
+}
+
+.map-canvas[data-map-style="satellite"] .leaflet-tile-pane,
+.map-canvas[data-map-style="hybrid"] .leaflet-tile-pane {
+  filter: none;
+}
+
+.map-canvas[data-map-style="satellite"]::after,
+.map-canvas[data-map-style="hybrid"]::after {
+  display: none;
+}
+
+/* Dark Twilight Leaflet Controls */
+.map-canvas .leaflet-control-zoom {
+  background: rgba(24, 31, 46, 0.94) !important;
+  border-color: rgba(242, 184, 75, 0.34) !important;
+}
+
+.map-canvas .leaflet-control-zoom a {
+  background: rgba(26, 34, 51, 0.95) !important;
+  color: #fbf0d9 !important;
+  border-bottom-color: rgba(242, 184, 75, 0.24) !important;
+}
+
+.map-canvas .leaflet-control-zoom a:hover {
+  background: #2f3d59 !important;
+  color: #f2b84b !important;
+}
+
+.map-canvas .leaflet-control-attribution {
+  background: rgba(20, 26, 40, 0.88) !important;
+  color: #d6c7aa !important;
+  border-color: rgba(242, 184, 75, 0.24);
+}
+
+.map-canvas .leaflet-control-attribution a {
+  color: #f2b84b !important;
+}
+
+/* Vermilion Lacquer CTAs & High-Contrast Twilight Controls */
+.btn--primary,
+.draft-bar__btn--primary {
+  background: linear-gradient(135deg, #df4e3a 0%, #bf3422 100%);
+  color: #fff9ee;
+  border-color: rgba(242, 184, 75, 0.38);
+  box-shadow: 0 3px 12px rgba(217, 70, 50, 0.45), 0 0 12px rgba(242, 184, 75, 0.16), inset 0 1px 0 rgba(255, 240, 217, 0.26);
+}
+
+.btn--primary:hover,
+.draft-bar__btn--primary:hover {
+  background: linear-gradient(135deg, #ec5d49 0%, #d13e2b 100%);
+  box-shadow: 0 5px 18px rgba(217, 70, 50, 0.54), 0 0 16px rgba(242, 184, 75, 0.24);
+}
+
+.btn--secondary,
+.btn--ghost,
+.icon-btn {
+  background: rgba(33, 43, 63, 0.92);
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.26);
+}
+
+.btn--secondary:hover,
+.btn--ghost:hover,
+.icon-btn:hover {
+  background: #2d3b56;
+  border-color: rgba(242, 184, 75, 0.52);
+  color: #f7ca6e;
+}
+
+.icon-btn[aria-expanded="true"] {
+  background: rgba(217, 70, 50, 0.24);
+  border-color: rgba(242, 184, 75, 0.55);
+  color: #f7ca6e;
+}
+
+.btn--danger {
+  background: rgba(217, 70, 50, 0.18);
+  color: #ff988a;
+  border-color: rgba(255, 133, 119, 0.42);
+}
+
+.text-link-btn {
+  color: #f2b84b;
+}
+
+.text-link-btn:hover {
+  background: rgba(242, 184, 75, 0.16);
+}
+
+/* Top Bar, Inputs & Selects (Crisp Rice-Paper Contrast) */
+.top-bar {
+  background-color: rgba(24, 31, 46, 0.93);
+  border-color: rgba(242, 184, 75, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 184, 75, 0.24),
+    var(--shadow-float);
+}
+
+.brand-mark {
+  background: linear-gradient(140deg, #e2513d 0%, #bd3321 100%);
+  color: #fff9ee;
+  box-shadow: 0 0 14px rgba(242, 184, 75, 0.34), inset 0 0 0 1.5px rgba(242, 184, 75, 0.45);
+}
+
+.brand-title {
+  color: #fbf0d9;
+  font-weight: 700;
+  text-shadow: 0 1px 8px rgba(242, 184, 75, 0.16);
+}
+
+.search-field__icon {
+  color: #f2b84b;
+}
+
+.search-field__input,
+.form-input,
+.form-textarea,
+.form-select {
+  background-color: #161d2c;
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.28);
+  box-shadow: inset 0 1px 3px rgba(4, 7, 14, 0.45);
+}
+
+.search-field__input::placeholder,
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9ba8bf;
+}
+
+.search-field__input:focus,
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  border-color: #f2b84b;
+  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.22);
+}
+
+.select-field__control,
+.journal-drawer__header .journal-trip-select {
+  background-color: #161d2c;
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.28);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FBF0D9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.select-field__control:hover,
+.journal-drawer__header .journal-trip-select:hover {
+  background-color: #1f283c;
+  border-color: rgba(242, 184, 75, 0.5);
+}
+
+.select-field__control:focus,
+.journal-drawer__header .journal-trip-select:focus {
+  border-color: #f2b84b;
+  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.22);
+}
+
+.select-field__control option,
+.journal-trip-select option,
+.form-select option {
+  background-color: #1a2233;
+  color: #fbf0d9;
+}
+
+/* Floating Map Style Switcher & Lantern Status Pill */
+.map-style-switcher {
+  background-color: rgba(24, 31, 46, 0.93);
+  border-color: rgba(242, 184, 75, 0.3);
+}
+
+.map-style-btn {
+  color: #d6c7aa;
+}
+
+.map-style-btn:hover {
+  color: #fbf0d9;
+  background: rgba(242, 184, 75, 0.14);
+}
+
+.map-style-btn.is-active {
+  background: linear-gradient(135deg, #f2b84b 0%, #dfa033 100%);
+  color: #182030;
+  box-shadow: 0 2px 8px rgba(242, 184, 75, 0.34);
+}
+
+.status-pill {
+  background-color: rgba(24, 31, 46, 0.93);
+  background-image:
+    radial-gradient(ellipse 80% 140% at 10% 50%, rgba(242, 184, 75, 0.24), transparent 65%),
+    var(--paper-grain);
+  border-color: rgba(242, 184, 75, 0.44);
+  color: #fbf0d9;
+}
+
+.status-pill:hover {
+  background-color: #253048;
+  border-color: #f2b84b;
+}
+
+.status-pill__dot {
+  background: #f2b84b;
+  box-shadow: 0 0 8px #f2b84b, 0 0 0 3px rgba(242, 184, 75, 0.28);
+}
+
+.status-pill.is-error {
+  background-color: rgba(58, 22, 24, 0.95);
+  border-color: rgba(255, 133, 119, 0.52);
+  color: #ffd0c9;
+}
+
+/* Travel Journal Drawer — Sumi-Indigo Bathhouse Cards */
+.journal-drawer {
+  background-color: rgba(24, 31, 46, 0.93);
+  border-color: rgba(242, 184, 75, 0.28);
+}
+
+.journal-drawer__header {
+  background-color: rgba(29, 37, 54, 0.85);
+  border-bottom-color: rgba(242, 184, 75, 0.26);
+  box-shadow: 0 1px 0 rgba(217, 70, 50, 0.22);
+}
+
+.segmented-mini {
+  background: #141b29;
+  border-color: rgba(242, 184, 75, 0.24);
+}
+
+.segmented-mini__btn {
+  color: #d6c7aa;
+}
+
+.segmented-mini__btn.is-active {
+  background: #2b3852;
+  color: #f7ca6e;
+  box-shadow: inset 0 0 0 1px rgba(242, 184, 75, 0.34);
+}
+
+.journal-trip-row__dot {
+  box-shadow: 0 0 0 2px rgba(251, 240, 217, 0.22);
+}
+
+.journal-card {
+  background: #212b40;
+  border-color: rgba(242, 184, 75, 0.2);
+  box-shadow: 0 3px 10px rgba(5, 8, 15, 0.35), inset 0 1px 0 rgba(251, 240, 217, 0.06);
+}
+
+.journal-card:hover {
+  background: #28354f;
+  border-color: rgba(242, 184, 75, 0.48);
+  box-shadow: 0 8px 20px rgba(4, 7, 14, 0.48), 0 0 14px rgba(242, 184, 75, 0.14);
+}
+
+.journal-card.is-selected {
+  background-color: #293650;
+  background-image: radial-gradient(ellipse 90% 120% at 0% 50%, rgba(242, 184, 75, 0.16), transparent 65%);
+  border-color: #f2b84b;
+  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.6), 0 6px 18px rgba(4, 7, 14, 0.48);
+}
+
+.journal-card__thumb-wrap {
+  background: #141b29;
+  border-color: rgba(242, 184, 75, 0.32);
+}
+
+.journal-card__acl-thumb {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(242, 184, 75, 0.2), transparent 62%),
+    linear-gradient(145deg, #2b3854 0%, #192234 100%);
+  color: #f2b84b;
+}
+
+.journal-card__acl-thumb--private {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(217, 70, 50, 0.28), transparent 62%),
+    linear-gradient(145deg, #2e2030 0%, #161d2c 100%);
+  color: #f7ca6e;
+}
+
+.media-chip {
+  background: rgba(251, 240, 217, 0.11);
+  color: #fbf0d9;
+}
+
+.media-chip--video {
+  background: rgba(217, 70, 50, 0.26);
+  color: #ffb2a5;
+}
+
+.media-chip--private {
+  background: rgba(242, 184, 75, 0.22);
+  color: #f7ca6e;
+}
+
+.media-chip--album {
+  background: rgba(90, 179, 170, 0.24);
+  color: #9be0d8;
+}
+
+/* Welcoming Empty State in Sumi-Indigo Twilight */
+.empty-state.empty-state--welcome {
+  background-color: #1f293d;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 15% 0%, rgba(242, 184, 75, 0.16), transparent 68%),
+    radial-gradient(ellipse 75% 70% at 88% 100%, rgba(217, 70, 50, 0.18), transparent 68%);
+  border: 1px solid rgba(242, 184, 75, 0.34);
+  color: #fbf0d9;
+}
+
+.empty-state__icon {
+  background: rgba(242, 184, 75, 0.16);
+  color: #f7ca6e;
+  border: 1px solid rgba(242, 184, 75, 0.34);
+}
+
+.empty-state__title {
+  color: #fbf0d9;
+}
+
+.empty-state__desc,
+.empty-state__hint {
+  color: #d6c7aa;
+}
+
+/* Settings Modal Watercolor Theme Picker (Crisp High-Contrast Dark Cards) */
+.theme-card {
+  background: #202a3e;
+  border-color: rgba(242, 184, 75, 0.24);
+  color: #fbf0d9;
+  box-shadow: 0 2px 8px rgba(4, 7, 14, 0.34);
+}
+
+.theme-card:hover {
+  background: #293650;
+  border-color: rgba(242, 184, 75, 0.56);
+}
+
+.theme-card.is-active {
+  background: linear-gradient(140deg, rgba(217, 70, 50, 0.22) 0%, rgba(242, 184, 75, 0.18) 100%);
+  border-color: #f2b84b;
+  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.65), 0 4px 14px rgba(4, 7, 14, 0.45);
+}
+
+.theme-card__name {
+  color: #fbf0d9;
+}
+
+.theme-card__tagline {
+  color: #d6c7aa;
+}
+
+.theme-card__dot {
+  border-color: rgba(251, 240, 217, 0.35);
+}
+
+.theme-card__check {
+  background: #f2b84b;
+  color: #161d2c;
+}
+
+/* Glowing Lantern-Halo Pins & Bathhouse Clusters (Leaflet Guardrails Intact) */
+.wiw-pin__frame {
+  background: #1c2436;
+  border: 2.5px solid #f2b84b;
+  overflow: visible;
+  box-shadow:
+    0 0 0 2px rgba(251, 240, 217, 0.82),
+    0 0 16px rgba(242, 184, 75, 0.62),
+    0 0 0 5px rgba(242, 184, 75, 0.24),
+    var(--shadow-pin);
+}
+
+.wiw-pin__frame::after {
+  background: #f2b84b;
+}
+
+.wiw-pin__thumb,
+.leaflet-container .wiw-pin__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+}
+
+.wiw-pin--acl .wiw-pin__frame,
+.wiw-pin__frame--icon {
+  background: radial-gradient(circle at 32% 28%, #313f5c 0%, #192133 78%);
+  border-color: #f2b84b;
+  box-shadow:
+    inset 0 0 0 2px rgba(242, 184, 75, 0.32),
+    0 0 16px rgba(242, 184, 75, 0.56),
+    var(--shadow-pin);
+}
+
+.wiw-pin__icon {
+  color: #f7ca6e;
+}
+
+.wiw-pin__badge {
+  background: #d94632;
+  color: #fff9ee;
+  border-color: #1c2436;
+}
+
+.wiw-pin--private .wiw-pin__badge {
+  background: #f2b84b;
+  color: #161d2c;
+}
+
+.wiw-pin__label {
+  background: rgba(20, 27, 41, 0.96);
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.45);
+}
+
+.wiw-cluster {
+  overflow: hidden;
+  background: #1c2436;
+  border: 2.5px solid #f2b84b;
+  box-shadow:
+    0 0 0 3px rgba(217, 70, 50, 0.65),
+    0 0 20px rgba(242, 184, 75, 0.64),
+    0 0 0 7px rgba(242, 184, 75, 0.24),
+    var(--shadow-pin);
+}
+
+.wiw-cluster__thumb,
+.leaflet-container .wiw-cluster__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+  filter: brightness(0.72) saturate(1.16);
+}
+
+.wiw-cluster__count {
+  color: #fff5dc;
+  text-shadow: 0 0 10px rgba(242, 184, 75, 0.7), 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Modals, Viewer, Editor, Settings & Draft Bar in Twilight Sumi-Wash */
+.modal-backdrop {
+  background: rgba(8, 11, 19, 0.7);
+}
+
+.viewer-sheet,
+.pin-viewer,
+.modal-dialog {
+  background-color: #182030;
+  border-color: rgba(242, 184, 75, 0.3);
+  color: #fbf0d9;
+}
+
+.viewer-topbar,
+.modal-header,
+.modal-footer {
+  background-color: #1e283b;
+  border-color: rgba(242, 184, 75, 0.24);
+}
+
+.eyebrow {
+  color: #f2b84b;
+}
+
+.modal-title,
+.viewer-title,
+.editor-section__title,
+.form-label,
+.snippet-block__title,
+.album-card__title,
+.video-card__title,
+.exif-dropzone__title,
+.acl-notice__title {
+  color: #fbf0d9;
+}
+
+.form-help,
+.form-optional,
+.viewer-location-row,
+.viewer-coords,
+.album-card__note,
+.video-card__access-note,
+.video-inline-hint,
+.exif-dropzone__sub,
+.acl-notice__body,
+.settings-status-card__desc,
+.settings-status-card__label,
+.repeater-item__label {
+  color: #d6c7aa;
+}
+
+.viewer-notes,
+.viewer-coords-bar,
+.album-card,
+.video-card,
+.photo-tile,
+.repeater-item,
+.new-trip-box,
+.settings-status-card {
+  background-color: #212b40;
+  border-color: rgba(242, 184, 75, 0.22);
+  color: #fbf0d9;
+}
+
+.album-card {
+  background-image: radial-gradient(ellipse 55% 130% at 0% 50%, rgba(90, 179, 170, 0.16), transparent 65%);
+}
+
+.album-card__provider,
+.viewer-gmaps-link {
+  color: #8fc4ec;
+}
+
+.trip-badge {
+  background: #222d44;
+  color: #fbf0d9;
+}
+
+.meta-pill {
+  background: #27344d;
+  color: #d6c7aa;
+}
+
+.badge--warm {
+  background: rgba(242, 184, 75, 0.22);
+  color: #f7ca6e;
+}
+
+.badge--success,
+.yt-detect-pill {
+  background: rgba(90, 179, 170, 0.22);
+  color: #8de0d7;
+}
+
+.yt-detect-pill--warn {
+  background: rgba(242, 184, 75, 0.22);
+  color: #f7ca6e;
+}
+
+.acl-notice {
+  background-color: #252c3d;
+  background-image: radial-gradient(ellipse 65% 130% at 8% 30%, rgba(242, 184, 75, 0.22), transparent 68%);
+  border-color: rgba(242, 184, 75, 0.42);
+}
+
+.exif-dropzone {
+  background-color: #1c2538;
+  border-color: rgba(242, 184, 75, 0.44);
+}
+
+.exif-dropzone.is-dragover {
+  background-color: #27324a;
+  border-color: #f2b84b;
+}
+
+.video-inline-hint {
+  background: #182030;
+  border-color: rgba(242, 184, 75, 0.24);
+}
+
+.snippet-block__code {
+  background: #111725;
+  color: #f5e9d0;
+  border-color: rgba(242, 184, 75, 0.28);
+}
+
+.draft-bar {
+  background-color: #1d2639;
+  border-color: rgba(242, 184, 75, 0.48);
+}
+
+.draft-bar__btn {
+  background: #27344d;
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.28);
+}
+
+.draft-bar__btn:hover {
+  background: #334361;
+}
+
+.visibility-option {
+  background: #182030;
+  border-color: rgba(242, 184, 75, 0.24);
+  color: #fbf0d9;
+}
+
+.visibility-option.is-checked {
+  border-color: #f2b84b;
+  background: rgba(242, 184, 75, 0.16);
+}

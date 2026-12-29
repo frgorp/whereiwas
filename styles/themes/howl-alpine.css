@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Theme 04 — Howl's Alpine Meadow (Howl's Moving Castle)
+   Dreamy airy pastel gouache: luminous cloud-white paper (#F9FBFF) washed
+   with sky periwinkle (#8EBEEB), wildflower lavender (#B39DDB) & buttercup
+   gold (#ECC85A), serene periwinkle-slate CTA (#5A7DC2), cloud-glass pills,
+   bright pastel sunlit map toning, and Cormorant Garamond + Quicksand type.
+   ========================================================================== */
+
+:root {
+  /* Luminous Cloud-White & Pastel Sky Surfaces */
+  --bg-parchment: #f9fbff;
+  --bg-paper: #ffffff;
+  --bg-sand: #edf2fa;
+  --bg-sand-deep: #dfe7f5;
+  --bg-glass: rgba(249, 251, 255, 0.88);
+  --bg-glass-strong: rgba(255, 255, 255, 0.95);
+
+  /* Serene Alpine Cornflower-Slate Ink (WCAG AA/AAA Contrast) */
+  --ink-primary: #25324d;
+  --ink-secondary: #4a5b7c;
+  --ink-muted: #5d6f90;
+  --ink-inverse: #ffffff;
+
+  /* Periwinkle-Slate, Wildflower Lavender & Buttercup Accents */
+  --accent-coral: #5a7dc2;
+  --accent-primary: #4c6eb5;
+  --accent-primary-hover: #3d5d9e;
+  --accent-primary-soft: rgba(90, 125, 194, 0.15);
+
+  --accent-cerulean: #6fa8e0;
+  --accent-ocean: #3e6ea3;
+  --accent-ocean-soft: rgba(142, 190, 235, 0.22);
+
+  --accent-meadow: #62ab87;
+  --accent-forest: #327456;
+  --accent-forest-soft: rgba(98, 171, 135, 0.16);
+
+  --accent-ochre: #ecc85a;
+  --accent-amber: #8a6510;
+  --accent-amber-soft: rgba(236, 200, 90, 0.24);
+
+  --cinema-surface: #252c49;
+  --cinema-surface-elevated: #323c62;
+  --cinema-gold: #f8e4a0;
+
+  /* Soft Cloud-Glass Borders & Pastel Shadow Haze */
+  --border-hairline: rgba(90, 125, 194, 0.2);
+  --border-medium: rgba(90, 125, 194, 0.34);
+  --border-paper-lip: rgba(255, 255, 255, 0.96);
+  --border-focus: rgba(90, 125, 194, 0.52);
+
+  --shadow-xs: 0 2px 6px rgba(62, 92, 148, 0.07);
+  --shadow-sm: 0 5px 15px rgba(62, 92, 148, 0.1), 0 1px 4px rgba(179, 157, 219, 0.08);
+  --shadow-float: 0 12px 34px rgba(56, 84, 140, 0.14), 0 2px 10px rgba(142, 190, 235, 0.16);
+  --shadow-pin: 0 8px 20px rgba(48, 72, 120, 0.22), 0 2px 6px rgba(142, 190, 235, 0.2);
+
+  /* Light Airy Pastel Paper Grain */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45  0 0 0 0 0.52  0 0 0 0 0.72  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Sky Periwinkle, Wildflower Lavender & Buttercup Cloud Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 42% 175% at 8% -15%, rgba(142, 190, 235, 0.34), transparent 64%),
+    radial-gradient(ellipse 36% 160% at 52% 120%, rgba(236, 200, 90, 0.26), transparent 62%),
+    radial-gradient(ellipse 40% 170% at 94% -10%, rgba(179, 157, 219, 0.3), transparent 64%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 80% 105% at 8% -5%, rgba(142, 190, 235, 0.34), transparent 65%),
+    radial-gradient(ellipse 75% 100% at 94% 12%, rgba(179, 157, 219, 0.3), transparent 65%),
+    radial-gradient(ellipse 68% 92% at 50% 112%, rgba(236, 200, 90, 0.26), transparent 64%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 62% 130% at 8% 0%, rgba(142, 190, 235, 0.3), transparent 65%),
+    radial-gradient(ellipse 58% 125% at 92% 8%, rgba(179, 157, 219, 0.26), transparent 65%),
+    radial-gradient(ellipse 52% 115% at 50% 112%, rgba(236, 200, 90, 0.22), transparent 64%);
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Dreamy Soft Cloud-Glass Radii */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+}
+
+/* Bright Sunlit Pastel Alpine Map Filter (Roadmap & Terrain Only) */
+.map-canvas {
+  background: #e3eefb;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: brightness(1.07) saturate(1.18) contrast(0.92) hue-rotate(8deg);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 74% 74% at 50% 50%, transparent 56%, rgba(142, 190, 235, 0.2) 100%),
+    radial-gradient(ellipse 55% 48% at 15% 12%, rgba(236, 200, 90, 0.14), transparent 72%),
+    var(--paper-grain);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+}
+
+.map-canvas[data-map-style="satellite"] .leaflet-tile-pane,
+.map-canvas[data-map-style="hybrid"] .leaflet-tile-pane {
+  filter: none;
+}
+
+.map-canvas[data-map-style="satellite"]::after,
+.map-canvas[data-map-style="hybrid"]::after {
+  display: none;
+}
+
+/* Luminous Cloud-Glass Top Bar & Storybook Headings */
+.top-bar {
+  border-radius: 22px;
+  border-color: rgba(142, 190, 235, 0.36);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.94),
+    var(--shadow-float);
+}
+
+.brand-mark {
+  border-radius: 50%;
+  background: linear-gradient(140deg, #6e94d9 0%, #5273ba 100%);
+  box-shadow: 0 3px 10px rgba(90, 125, 194, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.brand-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.journal-drawer__heading {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.journal-card__title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.18;
+}
+
+.viewer-title {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.modal-title {
+  font-size: 27px;
+  font-weight: 700;
+}
+
+/* Serene Periwinkle-Slate Primary CTA */
+.btn--primary,
+.draft-bar__btn--primary {
+  background: linear-gradient(135deg, #6286cc 0%, #4b6db5 100%);
+  border-color: rgba(56, 84, 145, 0.24);
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(90, 125, 194, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.btn--primary:hover,
+.draft-bar__btn--primary:hover {
+  background: linear-gradient(135deg, #5275bc 0%, #3e5fa3 100%);
+  box-shadow: 0 5px 16px rgba(90, 125, 194, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.icon-btn {
+  border-radius: 999px;
+}
+
+.map-style-switcher {
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: rgba(142, 190, 235, 0.38);
+}
+
+.map-style-btn.is-active {
+  background: linear-gradient(135deg, #eef5ff 0%, #f3edff 100%);
+  color: #25324d;
+  box-shadow: 0 1px 5px rgba(90, 125, 194, 0.18), inset 0 0 0 1px rgba(142, 190, 235, 0.45);
+}
+
+.status-pill {
+  border-color: rgba(179, 157, 219, 0.42);
+  background-color: rgba(255, 255, 255, 0.88);
+  background-image:
+    radial-gradient(ellipse 75% 150% at 10% 50%, rgba(236, 200, 90, 0.28), transparent 64%),
+    radial-gradient(ellipse 65% 140% at 92% 50%, rgba(179, 157, 219, 0.22), transparent 64%);
+}
+
+.status-pill__dot {
+  background: #ecc85a;
+  box-shadow: 0 0 0 3px rgba(236, 200, 90, 0.34);
+}
+
+/* Dreamy Cloud-Glass Journal Drawer & Pastel Cards */
+.journal-drawer {
+  border-radius: 22px;
+  border-color: rgba(142, 190, 235, 0.36);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.94),
+    var(--shadow-float);
+}
+
+.segmented-mini {
+  background: rgba(232, 240, 252, 0.88);
+  border-color: rgba(142, 190, 235, 0.34);
+}
+
+.journal-card {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(142, 190, 235, 0.32);
+  box-shadow: 0 3px 10px rgba(90, 125, 194, 0.08), inset 0 1px 0 #ffffff;
+}
+
+.journal-card:hover {
+  background: #ffffff;
+  background-image: radial-gradient(ellipse 75% 120% at 95% 0%, rgba(236, 200, 90, 0.14), transparent 65%);
+  border-color: rgba(179, 157, 219, 0.56);
+  box-shadow: 0 8px 20px rgba(90, 125, 194, 0.14);
+}
+
+.journal-card__thumb-wrap {
+  border-radius: 13px;
+  background: #f5f8ff;
+  border-color: rgba(142, 190, 235, 0.38);
+}
+
+.journal-card__thumb {
+  border-radius: 10px;
+}
+
+.media-chip {
+  background: #eef3fb;
+  color: #3e5276;
+}
+
+.media-chip--video {
+  background: rgba(179, 157, 219, 0.22);
+  color: #5a3f91;
+}
+
+.media-chip--album {
+  background: rgba(142, 190, 235, 0.26);
+  color: #2b598a;
+}
+
+.media-chip--private {
+  background: rgba(37, 50, 77, 0.11);
+  color: #25324d;
+}
+
+/* Settings Theme Picker & Welcoming Empty State */
+.theme-card {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(142, 190, 235, 0.34);
+  color: var(--ink-primary);
+}
+
+.theme-card:hover {
+  background: #ffffff;
+  border-color: rgba(179, 157, 219, 0.62);
+}
+
+.theme-card.is-active {
+  border-color: #5a7dc2;
+  background: linear-gradient(135deg, rgba(142, 190, 235, 0.18) 0%, rgba(179, 157, 219, 0.18) 100%);
+  box-shadow: 0 0 0 1px rgba(90, 125, 194, 0.42), var(--shadow-xs);
+}
+
+.theme-card__check {
+  background: #5a7dc2;
+  color: #ffffff;
+}
+
+.empty-state.empty-state--welcome {
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.92);
+  background-image:
+    radial-gradient(ellipse 75% 65% at 15% 0%, rgba(142, 190, 235, 0.2), transparent 68%),
+    radial-gradient(ellipse 70% 65% at 88% 100%, rgba(179, 157, 219, 0.2), transparent 68%);
+  border: 1px solid rgba(142, 190, 235, 0.4);
+}
+
+.empty-state__icon {
+  background: rgba(142, 190, 235, 0.22);
+  color: #4c6eb5;
+}
+
+/* Pastel Cloud-Halo Pins & Clusters (Leaflet Guardrails Preserved) */
+.wiw-pin__frame {
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2.5px solid var(--pin-accent);
+  overflow: visible;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.96),
+    0 0 0 6px color-mix(in srgb, var(--pin-accent) 22%, rgba(142, 190, 235, 0.3)),
+    var(--shadow-pin);
+}
+
+.wiw-pin__thumb,
+.leaflet-container .wiw-pin__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+  border-radius: 11px;
+}
+
+.wiw-pin--acl .wiw-pin__frame,
+.wiw-pin__frame--icon {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #eef4fc 70%, rgba(179, 157, 219, 0.24) 100%);
+}
+
+.wiw-pin__label {
+  background: rgba(37, 50, 77, 0.94);
+  border-color: rgba(142, 190, 235, 0.38);
+}
+
+.wiw-cluster {
+  overflow: hidden;
+  background: #ffffff;
+  border: 2.5px solid var(--pin-accent);
+  box-shadow:
+    0 0 0 3.5px rgba(255, 255, 255, 0.96),
+    0 0 0 8px rgba(142, 190, 235, 0.34),
+    var(--shadow-pin);
+}
+
+.wiw-cluster__thumb,
+.leaflet-container .wiw-cluster__thumb {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0%;
+  object-fit: cover;
+}
+
+.select-field__control,
+.journal-drawer__header .journal-trip-select {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #25324d;
+  border-color: rgba(142, 190, 235, 0.42);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2325324D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.journal-drawer__header .journal-trip-select:hover {
+  background-color: #ffffff;
+  border-color: rgba(179, 157, 219, 0.62);
+}
+
+.journal-drawer__header .journal-trip-select:focus {
+  border-color: #5a7dc2;
+  box-shadow: 0 0 0 3px rgba(90, 125, 194, 0.18);
+}

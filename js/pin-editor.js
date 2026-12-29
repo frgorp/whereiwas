@@ -8,14 +8,14 @@ import { extractPhotoExif } from "./exif.js";
 import { validatePin, extractYouTubeId, detectAlbumProvider } from "./data.js";
 
 const TRIP_COLOR_PALETTE = [
-  "#B85233", // Terracotta
-  "#2D5E4A", // Pine Forest
-  "#245573", // Deep Ocean
-  "#B57A25", // Warm Ochre
-  "#7C4256", // Mulberry Clay
-  "#4A6741", // Olive Grove
-  "#3A5A8C", // Slate Cobalt
-  "#9B4B2F", // Sienna
+  "#D46A4C", // Terracotta Roof / Sunset Coral
+  "#588E68", // Meadow Sage / Totoro Forest
+  "#4B8FB2", // Coastal Sky Cerulean
+  "#D4953B", // Sunlit Golden Ochre
+  "#8D5B6B", // Pressed Rose Plum
+  "#69894C", // Sunlit Moss
+  "#4D6F8E", // Harbor Indigo
+  "#C17A42", // Warm Cedar
 ];
 
 const PROVIDER_NAMES = {
@@ -60,8 +60,22 @@ export function createPinEditor({
   let editingPin = null;
   let availableTrips = [];
   let availableAuthors = [];
+  let activeTripPalette = TRIP_COLOR_PALETTE;
   let preservedPhotos = [];
   let isTemporarilyHiddenForPick = false;
+
+  function buildSwatchPalette(themePalette) {
+    const merged = [];
+    const seen = new Set();
+    for (const hex of [...(Array.isArray(themePalette) ? themePalette : []), ...TRIP_COLOR_PALETTE]) {
+      const normalized = String(hex || "").trim().toUpperCase();
+      if (!normalized || seen.has(normalized)) continue;
+      seen.add(normalized);
+      merged.push(hex);
+      if (merged.length >= 8) break;
+    }
+    return merged.length ? merged : TRIP_COLOR_PALETTE;
+  }
 
   function isOpen() {
     return !backdropEl.hidden;
@@ -166,7 +180,8 @@ export function createPinEditor({
       .map((a) => `<option value="${escapeHtml(a)}"></option>`)
       .join("");
 
-    const swatchesHtml = TRIP_COLOR_PALETTE.map(
+    const palette = buildSwatchPalette(activeTripPalette);
+    const swatchesHtml = palette.map(
       (hex, i) => `
         <button
           type="button"
@@ -279,7 +294,7 @@ export function createPinEditor({
                   <label for="input-new-trip-color" class="form-label">Accent Color</label>
                   <div style="display:flex;align-items:center;gap:10px;">
                     <div class="color-swatches">${swatchesHtml}</div>
-                    <input type="color" id="input-new-trip-color" value="${TRIP_COLOR_PALETTE[0]}" aria-label="Custom trip hex color" style="width:32px;height:28px;border:none;background:none;cursor:pointer;" />
+                    <input type="color" id="input-new-trip-color" value="${palette[0]}" aria-label="Custom trip hex color" style="width:32px;height:28px;border:none;background:none;cursor:pointer;" />
                   </div>
                 </div>
               </div>
@@ -667,10 +682,11 @@ export function createPinEditor({
     }
   });
 
-  function openCreate({ trips = [], authors = [], defaultCoords = null } = {}) {
+  function openCreate({ trips = [], authors = [], defaultCoords = null, tripPalette = null } = {}) {
     editingPin = null;
     availableTrips = trips;
     availableAuthors = authors;
+    activeTripPalette = buildSwatchPalette(tripPalette);
     preservedPhotos = [];
     isTemporarilyHiddenForPick = false;
 
@@ -683,10 +699,11 @@ export function createPinEditor({
     modalEl.querySelector("#input-pin-title")?.focus();
   }
 
-  function openEdit(pin, { trips = [], authors = [] } = {}) {
+  function openEdit(pin, { trips = [], authors = [], tripPalette = null } = {}) {
     editingPin = pin;
     availableTrips = trips;
     availableAuthors = authors;
+    activeTripPalette = buildSwatchPalette(tripPalette);
     preservedPhotos = Array.isArray(pin.photos) ? pin.photos.map((p) => ({ ...p })) : [];
     isTemporarilyHiddenForPick = false;
 

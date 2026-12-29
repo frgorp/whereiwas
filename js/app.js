@@ -29,6 +29,14 @@ import {
 import { createMapController } from "./map-engine.js";
 import { createPinViewer } from "./pin-viewer.js";
 import { createPinEditor } from "./pin-editor.js";
+import {
+  DEFAULT_THEME_ID,
+  THEMES,
+  getThemeById,
+  setStoredThemeId,
+  getEffectiveThemeId,
+  applyTheme,
+} from "./themes.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -125,6 +133,7 @@ const dom = {
   mobileFilterDot: document.getElementById("mobile-filter-dot"),
   btnFitAll: document.getElementById("btn-fit-all"),
   btnAddPin: document.getElementById("btn-add-pin"),
+  themeBtn: document.getElementById("theme-btn"),
   btnSettings: document.getElementById("btn-settings"),
 
   filterSearch: document.getElementById("filter-search"),
@@ -149,7 +158,9 @@ const dom = {
   journalDrawer: document.getElementById("journal-drawer"),
   journalCount: document.getElementById("journal-count"),
   journalList: document.getElementById("journal-list"),
-  tripPillsStrip: document.getElementById("trip-pills-strip"),
+  journalTripRow: document.getElementById("journal-trip-row"),
+  journalTripDot: document.getElementById("journal-trip-dot"),
+  journalTripFilter: document.getElementById("journal-trip-filter"),
   btnGroupChronological: document.getElementById("btn-group-chronological"),
   btnGroupTrip: document.getElementById("btn-group-trip"),
 
@@ -163,6 +174,9 @@ const dom = {
   settingsBackdrop: document.getElementById("settings-backdrop"),
   settingsModal: document.getElementById("settings-modal"),
   btnCloseSettings: document.getElementById("btn-close-settings"),
+  themePickerSection: document.getElementById("theme-picker-section"),
+  themeGrid: document.getElementById("theme-grid"),
+  btnResetTheme: document.getElementById("btn-reset-theme"),
   settingsForm: document.getElementById("settings-form"),
   settingsCurrentMode: document.getElementById("settings-current-mode"),
   settingsModeDetail: document.getElementById("settings-mode-detail"),
@@ -195,6 +209,7 @@ const state = {
   selectedPinId: null,
   drawerOpen: window.innerWidth > 860,
   mapStatus: { mode: "demo", reason: "no-api-key", error: "" },
+  activeTheme: getThemeById(DEFAULT_THEME_ID),
   activePickSession: null,
 };
 
@@ -206,10 +221,14 @@ let pinEditor = null;
 // Toast Notifications
 // ---------------------------------------------------------------------------
 
-function showToast(message, variant = "info", durationMs = 4500) {
+function showToast(message, variant = "info", durationMs = 4500, { replaceKey = "" } = {}) {
+  if (replaceKey) {
+    dom.toastContainer.querySelectorAll(`[data-toast-key="${replaceKey}"]`).forEach((el) => el.remove());
+  }
   const toast = document.createElement("div");
   toast.className = `toast ${variant === "error" ? "toast--error" : variant === "success" ? "toast--success" : ""}`;
   toast.setAttribute("role", variant === "error" ? "alert" : "status");
+  if (replaceKey) toast.setAttribute("data-toast-key", replaceKey);
 
   const textSpan = document.createElement("span");
   textSpan.textContent = message;
@@ -352,14 +371,67 @@ function updateConfigSnippetPreview() {
   dom.configSnippetCode.textContent = buildConfigSnippet(key, mapId);
 }
 
-function openSettingsModal() {
+function renderThemePicker() {
+  if (!dom.themeGrid) return;
+  const activeId = state.activeTheme?.id || DEFAULT_THEME_ID;
+  dom.themeGrid.innerHTML = THEMES.map((theme) => {
+    const isActive = theme.id === activeId;
+    const swatches = (theme.swatches || [])
+      .map((hex) => `<span class="theme-card__dot" style="--swatch: ${escapeHtml(hex)}"></span>`)
+      .join("");
+    return `
+      <button
+        type="button"
+        class="theme-card ${isActive ? "is-active" : ""}"
+        data-theme-id="${escapeHtml(theme.id)}"
+        aria-pressed="${isActive ? "true" : "false"}"
+      >
+        <span class="theme-card__top">
+          <span class="theme-card__swatches" aria-hidden="true">${swatches}</span>
+          <span class="theme-card__check" aria-hidden="true">✓</span>
+        </span>
+        <span class="theme-card__name">${escapeHtml(theme.name)}</span>
+        <span class="theme-card__tagline">${escapeHtml(theme.tagline)}</span>
+      </button>
+    `;
+  }).join("");
+
+  if (dom.btnResetTheme) {
+    dom.btnResetTheme.disabled = activeId === DEFAULT_THEME_ID;
+  }
+}
+
+function selectTheme(themeId, { persist = true, notify = false } = {}) {
+  const theme = applyTheme(themeId);
+  state.activeTheme = theme;
+  if (persist) {
+    setStoredThemeId(theme.id);
+  }
+  mapController?.setCustomMapStyles?.(theme.googleMapsStyles);
+  renderThemePicker();
+  if (notify) {
+    showToast(`Theme switched to ${theme.name}.`, "success", 2400, { replaceKey: "theme-switch" });
+  }
+  return theme;
+}
+
+function openSettingsModal({ focusThemes = false } = {}) {
   dom.inputGmapsKey.value = getStoredApiKey();
   dom.inputGmapsMapId.value = getStoredMapId();
+  renderThemePicker();
   refreshSettingsModalStatus();
   updateConfigSnippetPreview();
   dom.settingsBackdrop.hidden = false;
   dom.settingsBackdrop.setAttribute("aria-hidden", "false");
-  dom.inputGmapsKey.focus();
+
+  const modalBody = dom.settingsModal.querySelector(".modal-body");
+  if (focusThemes && dom.themePickerSection) {
+    if (modalBody) modalBody.scrollTop = 0;
+    const activeCard = dom.themeGrid?.querySelector(".theme-card.is-active") || dom.themeGrid?.querySelector(".theme-card");
+    activeCard?.focus();
+  } else {
+    dom.inputGmapsKey.focus();
+  }
 }
 
 function closeSettingsModal() {
@@ -399,25 +471,55 @@ function populateFilterControls() {
   dom.filterAuthor.value = authors.includes(currentAuthor) ? currentAuthor : "all";
   state.filters.author = dom.filterAuthor.value;
 
-  // Quick Trip Pills inside Drawer
-  renderTripPills();
+  // Journal Trip Dropdown inside Drawer
+  renderJournalTripFilter();
 }
 
-function renderTripPills() {
-  const allActive = state.filters.tripId === "all";
-  const pills = [
-    `<button type="button" class="trip-pill ${allActive ? "is-active" : ""}" data-trip-pill="all">All Trips</button>`,
+function renderJournalTripFilter() {
+  if (!dom.journalTripRow || !dom.journalTripFilter) return;
+
+  if (!state.dataset.trips.length) {
+    dom.journalTripRow.hidden = true;
+    dom.journalTripFilter.innerHTML = '<option value="all">All trips</option>';
+    dom.journalTripFilter.value = "all";
+    if (dom.journalTripDot) {
+      dom.journalTripDot.classList.add("is-neutral");
+      dom.journalTripDot.style.removeProperty("--trip-color");
+    }
+    return;
+  }
+
+  dom.journalTripRow.hidden = false;
+
+  const countsByTrip = new Map();
+  for (const pin of state.dataset.pins) {
+    if (!pin?.tripId) continue;
+    countsByTrip.set(pin.tripId, (countsByTrip.get(pin.tripId) || 0) + 1);
+  }
+
+  const options = [
+    `<option value="all">All trips (${state.dataset.pins.length})</option>`,
     ...state.dataset.trips.map((trip) => {
-      const isActive = state.filters.tripId === trip.id;
-      return `
-        <button type="button" class="trip-pill ${isActive ? "is-active" : ""}" data-trip-pill="${escapeHtml(trip.id)}" style="--trip-color: ${escapeHtml(trip.color || "#B85233")}">
-          <span class="trip-pill__dot" aria-hidden="true"></span>
-          ${escapeHtml(trip.name)}
-        </button>
-      `;
+      const count = countsByTrip.get(trip.id) || 0;
+      return `<option value="${escapeHtml(trip.id)}">${escapeHtml(trip.name)} (${count})</option>`;
     }),
   ];
-  dom.tripPillsStrip.innerHTML = pills.join("");
+  dom.journalTripFilter.innerHTML = options.join("");
+
+  const hasCurrent = state.dataset.trips.some((t) => t.id === state.filters.tripId);
+  const effectiveTripId = hasCurrent ? state.filters.tripId : "all";
+  dom.journalTripFilter.value = effectiveTripId;
+
+  if (dom.journalTripDot) {
+    if (effectiveTripId === "all") {
+      dom.journalTripDot.classList.add("is-neutral");
+      dom.journalTripDot.style.removeProperty("--trip-color");
+    } else {
+      const activeTrip = state.dataset.trips.find((t) => t.id === effectiveTripId);
+      dom.journalTripDot.classList.remove("is-neutral");
+      dom.journalTripDot.style.setProperty("--trip-color", activeTrip?.color || "#D46A4C");
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -453,7 +555,7 @@ function buildAclThumbHtml(media, tripColor) {
 
 function renderJournalCard(pin, tripMap) {
   const trip = tripMap.get(pin.tripId);
-  const tripColor = trip?.color || "#B85233";
+  const tripColor = trip?.color || "#D46A4C";
   const media = getPinMediaTypes(pin);
   const isSelected = state.selectedPinId === pin.id;
   const thumbSrc = safeMediaSrc(pin.thumbnail);
@@ -514,7 +616,9 @@ function renderJournal() {
   const tripCount = state.dataset.trips.length;
   const filtered = hasActiveFilters();
 
-  if (filtered) {
+  if (totalCount === 0) {
+    dom.journalCount.textContent = "No memories pinned yet";
+  } else if (filtered) {
     dom.journalCount.textContent = `${shownCount} of ${totalCount} ${totalCount === 1 ? "memory" : "memories"}`;
   } else {
     dom.journalCount.textContent = `${totalCount} ${totalCount === 1 ? "memory" : "memories"} · ${tripCount} ${tripCount === 1 ? "trip" : "trips"}`;
@@ -523,6 +627,36 @@ function renderJournal() {
   dom.btnResetFilters.hidden = !filtered;
   dom.mobileFilterDot.hidden = !filtered;
   dom.btnClearSearch.hidden = !state.filters.query;
+
+  if (totalCount === 0) {
+    dom.journalList.innerHTML = `
+      <div class="empty-state empty-state--welcome">
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.2"></circle>
+            <path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2" stroke-opacity="0.65"></path>
+            <polygon points="15.8,8.2 13.7,13.7 8.2,15.8 10.3,10.3" fill="currentColor" fill-opacity="0.2"></polygon>
+            <circle cx="12" cy="12" r="1.25" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <h3 class="empty-state__title">Your travel atlas is ready</h3>
+        <p class="empty-state__desc">
+          Start pinning places you’ve explored — drop a geotagged JPEG to auto-fill GPS &amp; date, pick spots right on the map, or link shared Google Photos albums and YouTube clips.
+        </p>
+        <button type="button" id="empty-add-pin-btn" class="btn btn--primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Add Your First Pin
+        </button>
+        <p class="empty-state__hint">
+          Importing a folder of photos? Run <code>python3 scripts/import_photos.py</code> locally to populate <code>data/pins.json</code>.
+        </p>
+      </div>
+    `;
+    return;
+  }
 
   if (shownCount === 0) {
     dom.journalList.innerHTML = `
@@ -561,7 +695,7 @@ function renderJournal() {
     for (const { trip, pins } of groups.values()) {
       if (!pins.length) continue;
       parts.push(`
-        <div class="journal-group-heading" style="--trip-color: ${escapeHtml(trip.color || "#B85233")}">
+        <div class="journal-group-heading" style="--trip-color: ${escapeHtml(trip.color || "#D46A4C")}">
           <span class="journal-group-heading__dot" aria-hidden="true"></span>
           <span>${escapeHtml(trip.name)} (${pins.length})</span>
         </div>
@@ -594,7 +728,7 @@ function renderJournal() {
         const pin = state.filteredPins.find((p) => p.id === pinId);
         const wrap = img.closest(".journal-card__thumb-wrap");
         if (wrap && pin) {
-          const tripColor = tripMap.get(pin.tripId)?.color || "#B85233";
+          const tripColor = tripMap.get(pin.tripId)?.color || "#D46A4C";
           wrap.innerHTML = buildAclThumbHtml(getPinMediaTypes(pin), tripColor);
         }
       },
@@ -622,7 +756,7 @@ function applyFilters({ fitMap = false } = {}) {
     }
   }
 
-  renderTripPills();
+  renderJournalTripFilter();
   renderJournal();
 }
 
@@ -762,11 +896,9 @@ function bindEvents() {
   });
   dom.btnResetFilters.addEventListener("click", resetFilters);
 
-  // Quick Trip Pills in Drawer
-  dom.tripPillsStrip.addEventListener("click", (event) => {
-    const pill = event.target.closest("[data-trip-pill]");
-    if (!pill) return;
-    const tripId = pill.getAttribute("data-trip-pill") || "all";
+  // Journal Trip Dropdown in Drawer (bidirectionally synced with #filter-trip)
+  dom.journalTripFilter?.addEventListener("change", () => {
+    const tripId = dom.journalTripFilter.value || "all";
     state.filters.tripId = tripId;
     dom.filterTrip.value = tripId;
     applyFilters({ fitMap: true });
@@ -785,8 +917,17 @@ function bindEvents() {
     });
   });
 
-  // Journal card clicks & empty reset button
+  // Journal card clicks, welcome CTA, & empty reset button
   dom.journalList.addEventListener("click", (event) => {
+    if (event.target.closest("#empty-add-pin-btn")) {
+      pinViewer.close();
+      pinEditor.openCreate({
+        trips: state.dataset.trips,
+        authors: getUniqueAuthors(state.dataset.pins),
+        tripPalette: state.activeTheme?.tripPalette,
+      });
+      return;
+    }
     if (event.target.closest('[data-action="empty-reset-filters"]')) {
       resetFilters();
       return;
@@ -811,6 +952,7 @@ function bindEvents() {
     pinEditor.openCreate({
       trips: state.dataset.trips,
       authors: getUniqueAuthors(state.dataset.pins),
+      tripPalette: state.activeTheme?.tripPalette,
     });
   });
 
@@ -828,12 +970,27 @@ function bindEvents() {
     mapController?.setMapStyle(style);
   });
 
-  // Demo Map Status Pill & Settings Button
-  dom.mapStatusBanner.addEventListener("click", openSettingsModal);
-  dom.btnSettings.addEventListener("click", openSettingsModal);
+  // Demo Map Status Pill, Quick Theme Button, & Settings Button
+  dom.mapStatusBanner.addEventListener("click", () => openSettingsModal({ focusThemes: false }));
+  dom.themeBtn?.addEventListener("click", () => openSettingsModal({ focusThemes: true }));
+  dom.btnSettings.addEventListener("click", () => openSettingsModal({ focusThemes: false }));
   dom.btnCloseSettings.addEventListener("click", closeSettingsModal);
   dom.settingsBackdrop.addEventListener("click", (event) => {
     if (event.target === dom.settingsBackdrop) closeSettingsModal();
+  });
+
+  // Watercolor Theme Picker inside Settings Modal
+  dom.themeGrid?.addEventListener("click", (event) => {
+    const card = event.target.closest(".theme-card[data-theme-id]");
+    if (!card) return;
+    const themeId = card.getAttribute("data-theme-id");
+    if (themeId) {
+      selectTheme(themeId, { persist: true, notify: true });
+    }
+  });
+
+  dom.btnResetTheme?.addEventListener("click", () => {
+    selectTheme(DEFAULT_THEME_ID, { persist: true, notify: true });
   });
 
   dom.inputGmapsKey.addEventListener("input", updateConfigSnippetPreview);
@@ -940,7 +1097,12 @@ async function init() {
     dom.siteTitle.textContent = APP_CONFIG.siteTitle;
   }
 
-  // Initial drawer state based on viewport width
+  // Apply active watercolor theme immediately on startup (?theme= -> localStorage -> totoro-meadow)
+  state.activeTheme = applyTheme(getEffectiveThemeId());
+  renderThemePicker();
+
+  // Initial drawer state & default watercolor map-style hook
+  dom.mapCanvas.dataset.mapStyle = state.mapStyle;
   setDrawerOpen(state.drawerOpen);
 
   // Instantiate Pin Viewer & Pin Studio Editor
@@ -952,6 +1114,7 @@ async function init() {
       pinEditor.openEdit(pin, {
         trips: state.dataset.trips,
         authors: getUniqueAuthors(state.dataset.pins),
+        tripPalette: state.activeTheme?.tripPalette,
       });
     },
     onNavigate: (nextPin) => {
@@ -1024,6 +1187,7 @@ async function init() {
       center: APP_CONFIG.defaultCenter,
       zoom: APP_CONFIG.defaultZoom,
       tripColorMap: buildTripColorMap(state.dataset.trips),
+      customMapStyles: state.activeTheme?.googleMapsStyles,
       onPinClick: (pin) => {
         openPinDetail(pin, { pan: false });
       },

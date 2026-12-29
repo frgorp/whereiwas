@@ -1,0 +1,389 @@
+/* ==========================================================================
+   Theme 05 — Ponyo Seafoam Cove (Ponyo)
+   Playful vibrant coastal gouache: warm sand-cream paper, lively seafoam
+   turquoise & coral-peach washes, extra-rounded storybook sticker frames,
+   sunlit turquoise-aqua map filter, and bubbly Fredoka + Nunito typography.
+   ========================================================================== */
+
+:root {
+  /* Warm Sand-Cream Coastal Paper */
+  --bg-parchment: #fff9ee;
+  --bg-paper: #fffdf7;
+  --bg-sand: #f7ecd6;
+  --bg-sand-deep: #eeddbb;
+  --bg-glass: rgba(255, 249, 238, 0.9);
+  --bg-glass-strong: rgba(255, 253, 247, 0.96);
+
+  /* Crisp Harbor Teal-Navy Ink (High Contrast >= 10:1) */
+  --ink-primary: #183b45;
+  --ink-secondary: #345c67;
+  --ink-muted: #4a707b;
+  --ink-inverse: #fffdf7;
+
+  /* Vibrant Ponyo Seafoam & Coral Palette */
+  --accent-coral: #ea6a56;
+  --accent-primary: #cf4a39;
+  --accent-primary-hover: #b63d2d;
+  --accent-primary-soft: rgba(234, 106, 86, 0.16);
+
+  --accent-meadow: #2b9b96;
+  --accent-forest: #1e7470;
+  --accent-forest-soft: rgba(43, 155, 150, 0.16);
+
+  --accent-cerulean: #3d8ac7;
+  --accent-ocean: #24689c;
+  --accent-ocean-soft: rgba(61, 138, 199, 0.16);
+
+  --accent-ochre: #f2b841;
+  --accent-amber: #9b6711;
+  --accent-amber-soft: rgba(242, 184, 65, 0.2);
+
+  --cinema-surface: #173543;
+  --cinema-surface-elevated: #204859;
+  --cinema-gold: #ffe094;
+
+  /* Playful Seafoam-Tinted Borders & Warm Coastal Shadows */
+  --border-hairline: rgba(31, 114, 118, 0.2);
+  --border-medium: rgba(31, 114, 118, 0.34);
+  --border-paper-lip: rgba(255, 254, 249, 0.92);
+  --border-focus: rgba(234, 106, 86, 0.55);
+
+  --shadow-xs: 0 2px 4px rgba(24, 59, 69, 0.08);
+  --shadow-sm: 0 5px 14px rgba(24, 59, 69, 0.11), 0 1px 3px rgba(43, 155, 150, 0.1);
+  --shadow-float: 0 12px 30px rgba(24, 59, 69, 0.15), 0 3px 10px rgba(43, 155, 150, 0.12);
+  --shadow-pin: 0 8px 18px rgba(20, 56, 66, 0.26), 0 2px 5px rgba(20, 56, 66, 0.14);
+
+  /* Lively Seafoam Turquoise + Coral-Peach + Sunlit Butter Gouache Washes */
+  --wash-topbar:
+    radial-gradient(ellipse 42% 165% at 7% -15%, rgba(43, 155, 150, 0.26), transparent 64%),
+    radial-gradient(ellipse 36% 155% at 52% 120%, rgba(245, 196, 81, 0.24), transparent 62%),
+    radial-gradient(ellipse 38% 155% at 93% -5%, rgba(234, 106, 86, 0.24), transparent 64%);
+
+  --wash-drawer-header:
+    radial-gradient(ellipse 80% 105% at 8% 0%, rgba(43, 155, 150, 0.28), transparent 65%),
+    radial-gradient(ellipse 72% 105% at 95% 10%, rgba(234, 106, 86, 0.22), transparent 64%),
+    radial-gradient(ellipse 68% 95% at 52% 112%, rgba(245, 196, 81, 0.24), transparent 64%);
+
+  --wash-modal-header:
+    radial-gradient(ellipse 65% 125% at 8% 0%, rgba(43, 155, 150, 0.24), transparent 65%),
+    radial-gradient(ellipse 60% 125% at 92% 5%, rgba(234, 106, 86, 0.22), transparent 65%),
+    radial-gradient(ellipse 55% 115% at 50% 115%, rgba(245, 196, 81, 0.2), transparent 64%);
+
+  /* Bubbly Storybook Typography */
+  --font-serif: "Fredoka", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Extra-Rounded Storybook Sticker Radii */
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+}
+
+/* Sunlit Turquoise-Aqua Coastal Gouache Map Toning */
+.map-canvas {
+  background: #d9f0ee;
+}
+
+.map-canvas[data-map-style="roadmap"] .leaflet-tile-pane,
+.map-canvas[data-map-style="terrain"] .leaflet-tile-pane {
+  filter: saturate(1.26) brightness(1.04) contrast(0.96) hue-rotate(-10deg) sepia(0.08);
+}
+
+.map-canvas[data-map-style="roadmap"]::after,
+.map-canvas[data-map-style="terrain"]::after {
+  background-image:
+    radial-gradient(ellipse 76% 76% at 50% 50%, transparent 56%, rgba(43, 155, 150, 0.16) 100%),
+    var(--paper-grain);
+  opacity: 0.62;
+}
+
+/* Top Bar — Bright Seaside Sticker Ribbon */
+.top-bar {
+  border: 2px solid rgba(43, 155, 150, 0.28);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 247, 0.85), var(--shadow-float);
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #f27560 0%, #d44d3c 100%);
+  border: 2px solid #fffdf7;
+  box-shadow: 0 3px 10px rgba(227, 93, 75, 0.36);
+}
+
+.brand-title {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Bold Cheerful Coral CTA */
+.btn--primary,
+.draft-bar__btn--primary {
+  background: linear-gradient(135deg, #ea6a56 0%, #cf4a39 100%);
+  color: #ffffff;
+  border: 1.5px solid rgba(154, 44, 31, 0.25);
+  box-shadow: 0 3px 11px rgba(227, 93, 75, 0.34), inset 0 1.5px 0 rgba(255, 253, 247, 0.35);
+}
+
+.btn--primary:hover,
+.draft-bar__btn--primary:hover {
+  background: linear-gradient(135deg, #df5c48 0%, #be3e2d 100%);
+  box-shadow: 0 5px 15px rgba(227, 93, 75, 0.42), inset 0 1.5px 0 rgba(255, 253, 247, 0.35);
+}
+
+.icon-btn {
+  border-radius: 50%;
+  border-width: 1.5px;
+}
+
+.icon-btn[aria-expanded="true"] {
+  background: rgba(43, 155, 150, 0.16);
+  border-color: rgba(43, 155, 150, 0.52);
+  color: #186b67;
+}
+
+.select-field__control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23183B45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  border-width: 1.5px;
+}
+
+.search-field__input {
+  border-width: 1.5px;
+}
+
+/* Floating Style Switcher & Status Pill */
+.map-style-switcher {
+  border: 2px solid rgba(43, 155, 150, 0.28);
+}
+
+.map-style-btn.is-active {
+  background: #228480;
+  color: #fffdf7;
+  box-shadow: 0 2px 8px rgba(34, 132, 128, 0.3);
+}
+
+.status-pill {
+  border: 2px solid rgba(234, 106, 86, 0.38);
+  background-image:
+    radial-gradient(ellipse 80% 140% at 10% 50%, rgba(245, 196, 81, 0.28), transparent 65%),
+    var(--paper-grain);
+}
+
+.status-pill__dot {
+  background: #ea6a56;
+  box-shadow: 0 0 0 3px rgba(234, 106, 86, 0.25);
+}
+
+/* Travel Journal Drawer — Playful Seaside Storybook */
+.journal-drawer {
+  border: 2px solid rgba(43, 155, 150, 0.28);
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 247, 0.85), var(--shadow-float);
+}
+
+.journal-drawer__header {
+  border-bottom: 2px dashed rgba(43, 155, 150, 0.28);
+  background-color: rgba(255, 253, 247, 0.78);
+}
+
+.journal-drawer__heading {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.segmented-mini {
+  background: rgba(43, 155, 150, 0.12);
+  border-color: rgba(43, 155, 150, 0.22);
+}
+
+.journal-drawer__header .journal-trip-select {
+  border-width: 1.5px;
+  border-color: rgba(43, 155, 150, 0.28);
+  background-color: #fffdf7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23183B45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  color: var(--ink-primary);
+}
+
+.journal-drawer__header .journal-trip-select:hover,
+.journal-drawer__header .journal-trip-select:focus {
+  border-color: rgba(43, 155, 150, 0.62);
+}
+
+/* Extra-Rounded Storybook Sticker Journal Cards */
+.journal-card {
+  border-radius: 18px;
+  border: 2px solid rgba(43, 155, 150, 0.22);
+  padding: 10px 12px 10px 15px;
+  box-shadow: 0 3px 10px rgba(24, 59, 69, 0.07), inset 0 1.5px 0 #ffffff;
+}
+
+.journal-card::before {
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 99px;
+  opacity: 0.9;
+}
+
+.journal-card:hover {
+  transform: translateY(-2.5px) scale(1.005);
+  border-color: rgba(234, 106, 86, 0.5);
+  box-shadow: 0 8px 18px rgba(24, 59, 69, 0.12);
+}
+
+.journal-card__thumb-wrap {
+  border-radius: 14px;
+  border: 2px solid rgba(43, 155, 150, 0.28);
+  background: #fffdf7;
+}
+
+.journal-card__thumb,
+.journal-card__acl-thumb {
+  border-radius: 10px;
+}
+
+.journal-card__title {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.media-chip {
+  border-radius: 99px;
+  background: rgba(43, 155, 150, 0.13);
+  color: #1b6562;
+}
+
+.media-chip--video {
+  background: rgba(234, 106, 86, 0.16);
+  color: #b83d2e;
+}
+
+.media-chip--album {
+  background: rgba(61, 138, 199, 0.16);
+  color: #1e5f91;
+}
+
+.media-chip--private {
+  background: rgba(23, 53, 67, 0.13);
+  color: #173543;
+}
+
+/* Welcoming Empty State — Playful Seaside Postcard */
+.empty-state--welcome {
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 15% 10%, rgba(43, 155, 150, 0.14), transparent 65%),
+    radial-gradient(ellipse 75% 70% at 88% 90%, rgba(245, 196, 81, 0.18), transparent 65%);
+  border: 2px dashed rgba(43, 155, 150, 0.34);
+  border-radius: 20px;
+}
+
+.empty-state--welcome .empty-state__icon {
+  background: rgba(43, 155, 150, 0.16);
+  color: #1f7b77;
+  border-radius: 50%;
+}
+
+.empty-state--welcome .empty-state__title {
+  color: var(--ink-primary);
+}
+
+.empty-state--welcome .empty-state__desc,
+.empty-state--welcome .empty-state__hint {
+  color: var(--ink-secondary);
+}
+
+/* Modals & Watercolor Theme Picker */
+.modal-dialog,
+.viewer-sheet,
+.pin-viewer {
+  border: 2px solid rgba(43, 155, 150, 0.3);
+  border-radius: 26px;
+}
+
+.modal-header,
+.viewer-topbar {
+  border-bottom: 2px dashed rgba(43, 155, 150, 0.24);
+}
+
+.theme-card {
+  border-radius: 18px;
+  border: 2px solid rgba(43, 155, 150, 0.22);
+  background: #fffdf7;
+  color: var(--ink-primary);
+}
+
+.theme-card:hover {
+  border-color: rgba(234, 106, 86, 0.52);
+  background: #ffffff;
+}
+
+.theme-card.is-active {
+  border-color: #228480;
+  background:
+    radial-gradient(ellipse 90% 100% at 0% 0%, rgba(43, 155, 150, 0.12), transparent 65%),
+    #fffdf7;
+  box-shadow: 0 0 0 2px rgba(43, 155, 150, 0.22), var(--shadow-sm);
+}
+
+.theme-card__check {
+  background: #228480;
+  color: #fffdf7;
+}
+
+/* Chunky Gouache Sticker Pins & Bubbly Concentric Clusters */
+.wiw-pin__frame {
+  border-radius: 18px;
+  border-width: 3px;
+  background: #fffdf7;
+  overflow: visible;
+  box-shadow:
+    0 0 0 3.5px #fffdf7,
+    0 0 0 6.5px color-mix(in srgb, var(--pin-accent) 28%, transparent),
+    var(--shadow-pin);
+}
+
+.wiw-pin__frame::after {
+  border-radius: 4px;
+}
+
+.wiw-pin__thumb,
+.leaflet-container .wiw-pin__thumb {
+  border-radius: 12px;
+}
+
+.wiw-pin--acl .wiw-pin__frame,
+.wiw-pin__frame--icon {
+  border-width: 3px;
+  box-shadow:
+    inset 0 0 0 2.5px #fffdf7,
+    0 0 0 3px #fffdf7,
+    0 0 0 6.5px color-mix(in srgb, var(--pin-accent) 30%, transparent),
+    var(--shadow-pin);
+}
+
+.wiw-cluster {
+  border-width: 3px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 3.5px #fffdf7,
+    0 0 0 8px color-mix(in srgb, var(--pin-accent) 34%, transparent),
+    var(--shadow-pin);
+}
+
+.wiw-cluster__count {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Leaflet Controls — Rounded Coastal Bubbles */
+.map-canvas .leaflet-control-zoom {
+  border: 2px solid rgba(43, 155, 150, 0.3) !important;
+  border-radius: 18px !important;
+}

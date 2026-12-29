@@ -1,5 +1,5 @@
 /**
- * Pin Detail Modal / Slide-over Viewer & Fullscreen Photo Lightbox
+ * Pin Detail Centered Modal Popup Viewer & Fullscreen Photo Lightbox
  * Supports photo galleries, linked ACL albums, and Dual-Mode YouTube playback
  * (Mode A: Unlisted click-to-play inline facade; Mode B: Private sign-in-required card + optional inline embed toggle).
  */
@@ -312,7 +312,7 @@ export function createPinViewer({
 
   function renderPin(pin) {
     const trip = currentTripsById.get(pin.tripId);
-    const tripColor = trip?.color || "#b85233";
+    const tripColor = trip?.color || "#D46A4C";
     const tripName = trip?.name || "Unassigned Trip";
     const media = getPinMediaTypes(pin);
     const coordsLabel = formatCoords(pin.lat, pin.lng);
