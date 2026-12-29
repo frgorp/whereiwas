@@ -230,6 +230,11 @@ function ensureBaseStyles() {
   width: max-content;
   pointer-events: auto;
   will-change: transform;
+  touch-action: manipulation;
+}
+.wiw-pin,
+.wiw-cluster {
+  touch-action: manipulation;
 }
 .wiw-marker-anchor--pin {
   transform: translate(-50%, calc(-100% - 8px));
@@ -408,7 +413,18 @@ function normalizeCenter(center) {
 
 function normalizeZoom(zoom, fallback = DEFAULT_ZOOM) {
   const z = Number(zoom);
-  return Number.isFinite(z) ? Math.max(1, Math.min(20, z)) : fallback;
+  return Number.isFinite(z) ? Math.max(0.5, Math.min(20, z)) : fallback;
+}
+
+function computeMinZoom(containerEl, isGoogleMaps = false) {
+  const width = containerEl?.clientWidth || containerEl?.getBoundingClientRect?.().width || 0;
+  if (width > 0 && width < 500) {
+    return isGoogleMaps ? 1 : 0.5;
+  }
+  if (width > 0 && width < 860) {
+    return 1;
+  }
+  return isGoogleMaps ? 2 : 1.5;
 }
 
 function normalizeStyle(style) {
@@ -458,28 +474,87 @@ function pixelDistanceWrapped(a, b, worldWidth) {
 }
 
 /**
- * Computes unobstructed viewport padding for fitBounds so pins frame clear of
- * the floating top bar and any open desktop left drawer (e.g. .journal-drawer.is-open).
+ * Computes unobstructed viewport padding for fitBounds across desktop, small
+ * mobile portrait (360-390px), and short mobile landscape (<=500px height):
+ * - Measures visible #top-bar and (on narrow screens) #map-floating-controls.
+ * - Uses slimmer horizontal margins on narrow viewports (<=600px -> 28px).
+ * - Accounts for desktop left .journal-drawer.is-open, mobile bottom-sheet
+ *   .journal-drawer.is-open, and visible #draft-bar.
+ * - Strictly clamps padding so fitBounds never collapses the map viewport.
  */
 function computeFitPadding(containerEl) {
-  const top = 96;
-  const right = 64;
-  const bottom = 64;
+  let top = 96;
+  let right = 64;
+  let bottom = 64;
   let left = 64;
 
-  if (typeof document !== "undefined" && typeof window !== "undefined" && containerEl) {
-    const mapRect = containerEl.getBoundingClientRect();
-    const drawer = document.querySelector(".journal-drawer.is-open");
-    if (drawer && mapRect.width > 0 && mapRect.height > 0) {
-      const style = window.getComputedStyle(drawer);
-      const drawerRect = drawer.getBoundingClientRect();
-      const leftPx = parseFloat(style.left) || 0;
-      const widthPx = drawer.offsetWidth || drawerRect.width || 0;
-      const heightPx = drawer.offsetHeight || drawerRect.height || 0;
+  if (typeof document === "undefined" || typeof window === "undefined" || !containerEl) {
+    return { top, right, bottom, left };
+  }
 
-      const isLeftSideDrawer =
-        style.display !== "none" &&
-        widthPx > 0 &&
+  const mapRect = containerEl.getBoundingClientRect();
+  if (mapRect.width <= 0 || mapRect.height <= 0) {
+    return { top, right, bottom, left };
+  }
+
+  const isNarrow = mapRect.width <= 600;
+  const isShortLandscape = mapRect.height <= 500;
+
+  if (isNarrow) {
+    left = 28;
+    right = 28;
+    top = 72;
+    bottom = 44;
+  } else if (isShortLandscape) {
+    left = 36;
+    right = 36;
+    top = 64;
+    bottom = 32;
+  }
+
+  const isElementVisible = (el) => {
+    if (!el || el.hidden) return false;
+    const style = window.getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) === 0) {
+      return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+
+  // Top floating chrome: always clear #top-bar; on narrow portrait viewports also clear #map-floating-controls
+  const topBar = document.getElementById("top-bar");
+  let topChromeBottom = 0;
+  if (isElementVisible(topBar)) {
+    const r = topBar.getBoundingClientRect();
+    topChromeBottom = Math.max(topChromeBottom, Math.max(0, r.bottom - mapRect.top));
+  }
+
+  const floatingControls = document.getElementById("map-floating-controls") || document.querySelector(".map-floating-controls");
+  if (floatingControls && !isShortLandscape && isElementVisible(floatingControls)) {
+    const r = floatingControls.getBoundingClientRect();
+    if (isNarrow || r.width >= mapRect.width * 0.5) {
+      topChromeBottom = Math.max(topChromeBottom, Math.max(0, r.bottom - mapRect.top));
+    }
+  }
+
+  if (topChromeBottom > 0) {
+    const clearance = isShortLandscape ? 16 : isNarrow ? 24 : 28;
+    top = Math.max(top, Math.round(topChromeBottom + clearance));
+  }
+
+  // Open Travel Journal drawer (desktop left panel vs mobile bottom sheet)
+  let isLeftSideDrawer = false;
+  const drawer = document.querySelector(".journal-drawer.is-open");
+  if (drawer) {
+    const style = window.getComputedStyle(drawer);
+    const drawerRect = drawer.getBoundingClientRect();
+    const leftPx = parseFloat(style.left) || 0;
+    const widthPx = drawer.offsetWidth || drawerRect.width || 0;
+    const heightPx = drawer.offsetHeight || drawerRect.height || 0;
+
+    if (style.display !== "none" && widthPx > 0 && heightPx > 0) {
+      isLeftSideDrawer =
         widthPx < mapRect.width * 0.6 &&
         leftPx <= mapRect.left + 48 &&
         heightPx > mapRect.height * 0.5;
@@ -487,9 +562,46 @@ function computeFitPadding(containerEl) {
       if (isLeftSideDrawer) {
         const restingRight = Math.max(drawerRect.right, leftPx + widthPx);
         const overlap = Math.max(0, restingRight - mapRect.left);
-        left = Math.min(Math.floor(mapRect.width * 0.55), Math.round(overlap + 40));
+        left = Math.round(overlap + 40);
+      } else if (widthPx >= mapRect.width * 0.6) {
+        // Mobile bottom sheet overlapping bottom of viewport
+        bottom = Math.max(bottom, Math.round(heightPx + 20));
       }
     }
+  }
+
+  // Visible unsaved draft bar at bottom of viewport
+  const draftBar = document.getElementById("draft-bar");
+  if (isElementVisible(draftBar)) {
+    const r = draftBar.getBoundingClientRect();
+    if (r.top < mapRect.bottom && r.bottom > mapRect.bottom - 180) {
+      const overlap = Math.max(0, mapRect.bottom - r.top);
+      bottom = Math.max(bottom, Math.round(overlap + 18));
+    }
+  }
+
+  // Safety clamps: never let padding collapse the usable fitBounds viewport
+  if (isLeftSideDrawer) {
+    const maxLeft = Math.floor(mapRect.width * 0.55);
+    left = Math.min(left, maxLeft);
+    const maxHorizWithDrawer = Math.floor(mapRect.width * 0.65);
+    if (left + right > maxHorizWithDrawer) {
+      right = Math.max(24, maxHorizWithDrawer - left);
+    }
+  } else {
+    const maxHoriz = Math.floor(mapRect.width * 0.5);
+    if (left + right > maxHoriz) {
+      const scale = maxHoriz / (left + right);
+      left = Math.floor(left * scale);
+      right = Math.floor(right * scale);
+    }
+  }
+
+  const maxVert = Math.floor(mapRect.height * 0.6);
+  if (top + bottom > maxVert) {
+    const scale = maxVert / (top + bottom);
+    top = Math.floor(top * scale);
+    bottom = Math.floor(bottom * scale);
   }
 
   return { top, right, bottom, left };
@@ -1312,7 +1424,7 @@ async function createGoogleMapsAdapter(
     clickableIcons: false,
     gestureHandling: "greedy",
     zoomControl: true,
-    minZoom: 2,
+    minZoom: computeMinZoom(containerEl, true),
   };
   if (gmaps.ControlPosition?.RIGHT_BOTTOM != null) {
     mapOptions.zoomControlOptions = { position: gmaps.ControlPosition.RIGHT_BOTTOM };
@@ -1626,7 +1738,7 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
     zoom,
     zoomSnap: 0.5,
     zoomDelta: 0.5,
-    minZoom: 1.5,
+    minZoom: computeMinZoom(containerEl, false),
     maxZoom: 19,
     zoomControl: false,
     worldCopyJump: true,
@@ -1662,6 +1774,7 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
   if (typeof ResizeObserver === "function") {
     resizeObserver = new ResizeObserver(() => {
       try {
+        map.setMinZoom(computeMinZoom(containerEl, false));
         map.invalidateSize({ animate: false });
       } catch {
         // Ignore if map is already tearing down

@@ -823,6 +823,7 @@ function persistDraftAndRefresh(nextDataset, { focusPinId = null, toastMessage =
 
 function startPickLocation(session) {
   state.activePickSession = session;
+  dom.appMain.classList.add("is-picking");
   dom.pickLocationBanner.hidden = false;
   mapController?.setPickLocationMode(true, (coords) => {
     completePickLocation(coords);
@@ -832,6 +833,7 @@ function startPickLocation(session) {
 function completePickLocation(coords) {
   const session = state.activePickSession;
   state.activePickSession = null;
+  dom.appMain.classList.remove("is-picking");
   dom.pickLocationBanner.hidden = true;
   mapController?.setPickLocationMode(false);
   session?.onPicked?.(coords);
@@ -841,6 +843,7 @@ function cancelPickLocation() {
   const session = state.activePickSession;
   if (!session) return;
   state.activePickSession = null;
+  dom.appMain.classList.remove("is-picking");
   dom.pickLocationBanner.hidden = true;
   mapController?.setPickLocationMode(false);
   session.onCancelled?.();
@@ -868,6 +871,7 @@ function bindEvents() {
   // Mobile filter panel toggle
   dom.btnMobileFilters.addEventListener("click", () => {
     const isOpen = dom.topBar.classList.toggle("is-filters-open");
+    dom.appMain.classList.toggle("is-mobile-filters-open", isOpen);
     dom.btnMobileFilters.setAttribute("aria-expanded", isOpen ? "true" : "false");
   });
 

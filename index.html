@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Where I Was — Shared Travel Atlas</title>
   <meta name="description" content="A shared interactive travel atlas for friends and family to pin memories, link private Google Photos albums, and watch unlisted or invite-only YouTube travel videos." />
   <meta name="theme-color" content="#FBF6EB" />
@@ -15,7 +15,7 @@
   <!-- Hand-painted compass favicon (inline SVG data URI, zero external asset dependency) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D46A4C'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23FBF6EB' stroke-width='1.75'/%3E%3Cpolygon points='16,8.5 19,16 16,23.5 13,16' fill='%23FBF6EB'/%3E%3Ccircle cx='16' cy='16' r='1.7' fill='%2322342E'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/main.css?v=3" />
 </head>
 <body>
   <!-- Full-viewport interactive map canvas -->
@@ -311,7 +311,7 @@
       </svg>
     </button>
     <figure class="lightbox__figure">
-      <img id="lightbox-img" class="lightbox__img" src="" alt="" />
+      <img id="lightbox-img" class="lightbox__img" alt="" />
       <figcaption id="lightbox-caption" class="lightbox__caption"></figcaption>
     </figure>
     <button type="button" id="lightbox-next" class="lightbox__nav lightbox__nav--next" aria-label="Next photo">
@@ -433,6 +433,6 @@
   <!-- Toast notifications -->
   <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

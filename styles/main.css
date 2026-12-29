@@ -129,6 +129,13 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  touch-action: manipulation;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 button {
@@ -438,9 +445,9 @@ code {
 
 .top-bar {
   position: fixed;
-  top: var(--gutter);
-  left: var(--gutter);
-  right: var(--gutter);
+  top: calc(var(--gutter) + env(safe-area-inset-top, 0px));
+  left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
+  right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
   z-index: 30;
   background-color: var(--bg-glass);
   background-image: var(--wash-topbar), var(--paper-grain);
@@ -640,13 +647,24 @@ code {
 
 .map-floating-controls {
   position: fixed;
-  top: calc(var(--topbar-height) + var(--gutter) + 12px);
-  right: var(--gutter);
+  top: calc(var(--topbar-height) + var(--gutter) + env(safe-area-inset-top, 0px) + 12px);
+  right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
   z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 8px;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.atlas-shell.is-picking .map-floating-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.atlas-shell.is-picking .draft-bar {
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -1820,8 +1838,14 @@ code {
   gap: 20px;
 }
 
+/* CRITICAL GUARDRAIL: Prevent flex-column vertical collapse of hero/sections when scrolling */
+.viewer-scroll > * {
+  flex-shrink: 0;
+}
+
 .viewer-hero {
   position: relative;
+  flex-shrink: 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-paper);
@@ -2975,8 +2999,8 @@ code {
 
 .toast-container {
   position: fixed;
-  bottom: 18px;
-  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
   z-index: 200;
   display: flex;
   flex-direction: column;
@@ -3047,48 +3071,84 @@ code {
 @media (max-width: 860px) {
   :root {
     --topbar-height: 54px;
-    --gutter: 10px;
+    --gutter: 8px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form controls (< 16px triggers zoom) */
+  .search-field__input,
+  .select-field__control,
+  .journal-trip-select,
+  .form-input,
+  .form-select,
+  .form-textarea {
+    font-size: 16px;
+  }
+
+  .search-field__input,
+  .select-field__control,
+  .journal-trip-select {
+    min-height: 40px;
+    height: 40px;
   }
 
   .top-bar {
     padding: 7px 8px;
   }
 
+  /* Strictly single-row top bar unless filters are explicitly expanded */
   .top-bar__primary {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 6px;
-    min-height: 36px;
+    min-height: 40px;
+  }
+
+  .top-bar.is-filters-open .top-bar__primary {
+    flex-wrap: wrap;
   }
 
   .top-bar__brand-group {
     gap: 6px;
+    min-width: 0;
   }
 
   .brand-lockup {
     gap: 6px;
-    padding: 2px;
+    padding: 3px;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
   }
 
   .brand-mark {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
   }
 
   .brand-title {
-    font-size: 14.5px;
+    font-size: 16px;
   }
 
   .top-bar__actions {
-    gap: 4px;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
+  /* Comfortable >= 40px touch targets across all header & modal controls */
   .top-bar .icon-btn,
   .top-bar #btn-fit-all,
-  .top-bar #btn-add-pin {
-    width: 32px;
-    height: 32px;
+  .top-bar #btn-add-pin,
+  .icon-btn,
+  .icon-btn--sm {
+    width: 40px;
+    height: 40px;
     padding: 0;
+  }
+
+  .btn--sm {
+    min-height: 36px;
+    height: auto;
+    padding: 6px 12px;
   }
 
   .top-bar__mobile-filter-btn {
@@ -3109,6 +3169,11 @@ code {
     display: flex;
   }
 
+  .atlas-shell.is-mobile-filters-open .map-floating-controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .search-field {
     flex: 1 1 100%;
   }
@@ -3123,44 +3188,60 @@ code {
     display: none;
   }
 
-  /* Keep Leaflet zoom neatly clear on mobile */
+  /* Larger mobile Leaflet zoom touch targets & safe-area spacing */
   .atlas-shell.is-drawer-open .map-canvas .leaflet-top.leaflet-left,
   .map-canvas .leaflet-top.leaflet-left {
-    left: 10px;
-    top: calc(var(--topbar-height) + var(--gutter) + 12px);
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    top: calc(var(--topbar-height) + var(--gutter) + env(safe-area-inset-top, 0px) + 12px);
+  }
+
+  .map-canvas .leaflet-bottom.leaflet-right {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .map-canvas .leaflet-control-zoom a {
+    width: 40px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+    font-size: 18px !important;
   }
 
   .map-floating-controls {
-    top: calc(var(--topbar-height) + var(--gutter) + 10px);
-    right: 10px;
+    top: calc(var(--topbar-height) + var(--gutter) + env(safe-area-inset-top, 0px) + 10px);
+    right: calc(10px + env(safe-area-inset-right, 0px));
     gap: 6px;
   }
 
   .map-style-btn {
-    padding: 0 8px;
-    font-size: 11px;
-    height: 27px;
+    padding: 0 10px;
+    font-size: 12px;
+    min-height: 34px;
+    height: 34px;
   }
 
   .status-pill {
-    font-size: 11px;
-    padding: 5px 10px;
-    max-width: calc(100vw - 74px);
+    font-size: 11.5px;
+    min-height: 34px;
+    padding: 6px 12px;
+    max-width: calc(100vw - 24px);
   }
 
-  /* Bottom Sheet Travel Journal on Mobile */
+  /* Bottom Sheet Travel Journal on Mobile — sits above draft bar */
   .journal-drawer {
     top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 58dvh;
-    max-height: 76dvh;
+    height: 60dvh;
+    max-height: 78dvh;
+    z-index: 42;
     border-radius: 22px 22px 0 0;
     border-left: none;
     border-right: none;
     border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     transform: translateY(105%);
   }
 
@@ -3194,6 +3275,18 @@ code {
     animation: slideUp 0.24s var(--ease-out);
   }
 
+  .viewer-scroll {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal-body {
+    padding: 16px 16px 20px;
+  }
+
+  .modal-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
   .form-grid,
   .coord-row,
   .visibility-toggle,
@@ -3201,24 +3294,155 @@ code {
     grid-template-columns: 1fr;
   }
 
+  /* Draft bar: clear of bottom-right Leaflet zoom & attribution, hidden when drawer or pick mode is open */
   .draft-bar {
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(68px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    max-width: none;
+    z-index: 32;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 7px 10px;
     border-radius: var(--radius-md);
-    padding: 8px 12px;
-    bottom: 12px;
+    padding: 9px 11px;
+    transition: opacity 0.18s ease, transform 0.18s ease;
   }
 
+  .atlas-shell.is-drawer-open .draft-bar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+  }
+
+  .draft-bar__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .draft-bar__btn {
+    min-height: 36px;
+    height: auto;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    flex: 1 1 auto;
+  }
+
+  /* Pick-Location banner docked cleanly below top bar on mobile */
   .pick-banner {
-    top: auto;
-    bottom: 18px;
-    font-size: 12px;
-    max-width: calc(100vw - 20px);
+    top: calc(var(--topbar-height) + var(--gutter) + env(safe-area-inset-top, 0px) + 10px);
+    bottom: auto;
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    transform: none;
+    max-width: none;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    justify-content: space-between;
     white-space: normal;
   }
 
+  .pick-banner__cancel {
+    min-height: 36px;
+    padding: 0 13px;
+    flex-shrink: 0;
+  }
+
   .lightbox {
-    padding: 16px;
+    padding:
+      calc(16px + env(safe-area-inset-top, 0px))
+      calc(16px + env(safe-area-inset-right, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-left, 0px));
+  }
+}
+
+/* Narrow phone portrait polish (360px - 520px) */
+@media (max-width: 520px) {
+  /* Keep semantic h1 accessible while giving all 6 top-bar buttons full 40x40px touch area on 360px */
+  .brand-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .top-bar__actions {
+    gap: 4px;
+  }
+
+  /* Stack EXIF dropzone cleanly so copy isn't squeezed beside button */
+  .exif-dropzone {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .exif-dropzone #btn-exif-browse {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  /* Give Private YouTube poster room below top badge so emblem never overlaps */
+  .video-card--private .video-card__stage {
+    aspect-ratio: auto;
+    min-height: 224px;
+  }
+
+  .video-private-poster {
+    padding: 50px 16px 18px;
+    min-height: 224px;
+  }
+}
+
+/* Short mobile landscape viewports (e.g. 667x375) */
+@media (max-height: 500px) and (max-width: 920px) {
+  .map-floating-controls {
+    flex-direction: row-reverse;
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .journal-drawer {
+    height: 78dvh;
+    max-height: 84dvh;
+  }
+
+  .journal-drawer__header {
+    padding: 10px 14px 8px;
+  }
+
+  .journal-drawer__toolbar {
+    margin-top: 6px;
+  }
+
+  .journal-trip-row {
+    margin-top: 6px;
+  }
+
+  .viewer-sheet,
+  .modal-dialog {
+    height: 96dvh;
+    max-height: 96dvh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .modal-header,
+  .viewer-topbar {
+    padding: 10px 16px;
+  }
+
+  .modal-footer {
+    padding: 9px 16px calc(9px + env(safe-area-inset-bottom, 0px));
   }
 }
 
