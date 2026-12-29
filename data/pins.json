@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "trips": [
+    {
+      "id": "japan-autumn-2025",
+      "name": "Japan Autumn Trail",
+      "color": "#C85A3A"
+    },
+    {
+      "id": "italian-horizons-2025",
+      "name": "Dolomites & Amalfi",
+      "color": "#2D6F63"
+    },
+    {
+      "id": "nordic-patagonia-2026",
+      "name": "Iceland & Patagonia",
+      "color": "#34628A"
+    },
+    {
+      "id": "pacific-coast-2026",
+      "name": "Pacific Coast & Rockies",
+      "color": "#B87D2B"
+    }
+  ],
+  "pins": [
+    {
+      "id": "kyoto-arashiyama",
+      "title": "Arashiyama Bamboo Dawn",
+      "location": "Kyoto, Japan",
+      "lat": 35.0168,
+      "lng": 135.6713,
+      "date": "2025-11-08",
+      "tripId": "japan-autumn-2025",
+      "author": "Maya",
+      "notes": "Caught the first San-in Line train out of Kyoto Station before sunrise. With the mist still hanging between the towering stalks, you could hear every breeze rattling the bamboo canopy before the morning crowds arrived.",
+      "thumbnail": "assets/samples/kyoto-bamboo.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/kyoto-bamboo.jpg",
+          "caption": "Morning light pouring down the Arashiyama bamboo grove just past Tenryu-ji's north gate."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Kyoto & Uji — Full RAW Selects (184 photos)",
+          "url": "https://photos.google.com/share/sample-kyoto-autumn-2025",
+          "provider": "google-photos",
+          "accessNote": "Shared with our 4-person travel circle on Google Photos — sign in with an invited Google account to view full-resolution albums."
+        }
+      ],
+      "videos": []
+    },
+    {
+      "id": "fuji-chureito",
+      "title": "Chureito Pagoda & First Snow on Fuji",
+      "location": "Fujiyoshida, Yamanashi, Japan",
+      "lat": 35.5011,
+      "lng": 138.8014,
+      "date": "2025-11-12",
+      "tripId": "japan-autumn-2025",
+      "author": "Alex",
+      "notes": "Climbed all 398 stone steps to Arakurayama Sengen Park with hot canned coffee from the station vending machine. The cloud deck parted for barely twenty minutes, framing Fuji's fresh snowcap behind the five-story pagoda.",
+      "thumbnail": "assets/samples/fuji-pagoda.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/fuji-pagoda.jpg",
+          "caption": "Clear autumn visibility over Fujiyoshida with the vermilion eaves of Chureito Pagoda in the foreground."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Five Lakes & Hakone Daybook",
+          "url": "https://photos.google.com/share/sample-fuji-five-lakes",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album — access controlled by our group invite."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Japan Autumn Highlights — 4K Scenic Reel",
+          "url": "https://www.youtube.com/watch?v=htjeboGn8zg",
+          "videoId": "htjeboGn8zg",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted YouTube video — plays inline right here for anyone with the atlas link."
+        }
+      ]
+    },
+    {
+      "id": "tokyo-golden-gai",
+      "title": "Late-Night Ramen & Lantern Alleys",
+      "location": "Shinjuku, Tokyo, Japan",
+      "lat": 35.694,
+      "lng": 139.7047,
+      "date": "2025-11-15",
+      "tripId": "japan-autumn-2025",
+      "author": "Sam",
+      "notes": "Ducking out of a cold November drizzle into a six-seat yuzu-shio ramen counter and trading stories until the last Yamanote train. All portraits and candid clips from this evening stay gated behind our private Google Photos and YouTube invites.",
+      "thumbnail": "",
+      "photos": [],
+      "albums": [
+        {
+          "title": "Tokyo Night Walk & Izakaya Portraits",
+          "url": "https://photos.google.com/share/sample-tokyo-night-portraits",
+          "provider": "google-photos",
+          "accessNote": "ACL-only pin — candid group photos are never stored in this repo; view exclusively inside our invited Google Photos album."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Golden Gai Rain Walk & Karaoke Clip (Friends Only)",
+          "url": "https://www.youtube.com/watch?v=htjeboGn8zg",
+          "videoId": "htjeboGn8zg",
+          "visibility": "private",
+          "thumbnail": "",
+          "accessNote": "Private YouTube video — sign into an invited Google account on YouTube to watch."
+        }
+      ]
+    },
+    {
+      "id": "dolomites-lago-di-braies",
+      "title": "Mirror Reflection at Lago di Braies",
+      "location": "Prags, South Tyrol, Italy",
+      "lat": 46.6943,
+      "lng": 12.0854,
+      "date": "2025-09-19",
+      "tripId": "italian-horizons-2025",
+      "author": "Jordan",
+      "notes": "Zero wind at dawn turned the entire emerald basin into liquid glass beneath Croda del Becco. We hiked the full lakeshore loop before renting one of the wooden rowboats and heading up toward Rifugio Biella for polenta.",
+      "thumbnail": "assets/samples/dolomites-braies.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/dolomites-braies.jpg",
+          "caption": "First golden alpenglow hitting the eastern limestone ridge above the historic boathouse."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Dolomites Alta Via — Shared Google Photos",
+          "url": "https://photos.google.com/share/sample-dolomites-braies",
+          "provider": "google-photos",
+          "accessNote": "Full 4-day mountain album shared with invited friends & family."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Northern Italy & Dolomites 4K Scenic Reel",
+          "url": "https://www.youtube.com/watch?v=liLezZSyyEQ",
+          "videoId": "liLezZSyyEQ",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted YouTube cut — plays inline directly inside the atlas."
+        },
+        {
+          "title": "Rifugio Dinner Toasts & Uncut Trail Commentary",
+          "url": "https://www.youtube.com/watch?v=liLezZSyyEQ",
+          "videoId": "liLezZSyyEQ",
+          "visibility": "private",
+          "thumbnail": "",
+          "accessNote": "Private YouTube upload — restricted to invited Google accounts."
+        }
+      ]
+    },
+    {
+      "id": "amalfi-positano",
+      "title": "Bougainvillea Terraces Above Positano",
+      "location": "Positano, Campania, Italy",
+      "lat": 40.6281,
+      "lng": 14.485,
+      "date": "2025-09-25",
+      "tripId": "italian-horizons-2025",
+      "author": "Maya",
+      "notes": "Finished the Sentiero degli Dei ridge hike from Bomerano and descended the final 1,700 limestone steps into Positano just as the ferry horns echoed across the cove. Cold lemon granita never tasted better.",
+      "thumbnail": "assets/samples/amalfi-positano.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/amalfi-positano.jpg",
+          "caption": "Pastel cliffside houses and the majolica dome of Santa Maria Assunta framed by bougainvillea."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Amalfi Coast & Capri Boat Day",
+          "url": "https://photos.google.com/share/sample-amalfi-positano",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album — requires our travel group invite."
+        },
+        {
+          "title": "Maya's iCloud Shared Stream",
+          "url": "https://www.icloud.com/sharedalbum/#sampleAmalfi2025",
+          "provider": "icloud",
+          "accessNote": "Apple iCloud Shared Album synced for family iPhones."
+        }
+      ],
+      "videos": []
+    },
+    {
+      "id": "venice-burano-lagoon",
+      "title": "Quiet Morning in the Venetian Lagoon",
+      "location": "Burano, Venice, Italy",
+      "lat": 45.4853,
+      "lng": 12.4167,
+      "date": "2025-09-21",
+      "tripId": "italian-horizons-2025",
+      "author": "Alex",
+      "notes": "Took the early vaporetto out to Burano for espresso and fresh bussolai biscuits along the painted canals. No public thumbnails are committed for this stop — every family portrait lives solely in our shared album.",
+      "thumbnail": "",
+      "photos": [],
+      "albums": [
+        {
+          "title": "Burano & Murano Family Portraits",
+          "url": "https://photos.google.com/share/sample-venice-burano-family",
+          "provider": "google-photos",
+          "accessNote": "ACL-only metadata pin — zero images hosted on GitHub; sign into Google Photos to browse."
+        }
+      ],
+      "videos": []
+    },
+    {
+      "id": "iceland-kirkjufell",
+      "title": "Golden Hour at Kirkjufellsfoss",
+      "location": "Snaefellsnes Peninsula, Iceland",
+      "lat": 64.9261,
+      "lng": -23.3119,
+      "date": "2026-02-14",
+      "tripId": "nordic-patagonia-2026",
+      "author": "Sam",
+      "notes": "Low sub-arctic sun skimmed the horizon for nearly an hour, bathing Kirkjufell in deep amber while meltwater thundered past the mossy basalt ledge. We warmed back up with lamb soup in Grundarfjordur afterward.",
+      "thumbnail": "assets/samples/iceland-kirkjufell.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/iceland-kirkjufell.jpg",
+          "caption": "Long-exposure cascade at Kirkjufellsfoss facing the western shoulder of Kirkjufell."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Ring Road Winter Drive (Snaefellsnes to Vik)",
+          "url": "https://photos.google.com/share/sample-iceland-ring-road",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album for the winter road trip crew."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Iceland 4K Landscapes & Natural Waterfall Ambience",
+          "url": "https://www.youtube.com/watch?v=8G61a19Kk5U",
+          "videoId": "8G61a19Kk5U",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted YouTube film — click Play to stream inline."
+        }
+      ]
+    },
+    {
+      "id": "iceland-reynisfjara-aurora",
+      "title": "Midnight Aurora Watch on the South Coast",
+      "location": "Vik i Myrdal, Iceland",
+      "lat": 63.4057,
+      "lng": -19.0453,
+      "date": "2026-02-17",
+      "tripId": "nordic-patagonia-2026",
+      "author": "Jordan",
+      "notes": "KP-5 solar storm lit up the entire sky directly above our turf-roof cabin just after 11:30 PM. Kept as an ACL-only pin with raw astro timelapses in Google Drive and our uncut voiceover reel locked on Private YouTube.",
+      "thumbnail": "",
+      "photos": [],
+      "albums": [
+        {
+          "title": "Raw 4K Aurora Timelapse Archive",
+          "url": "https://drive.google.com/drive/folders/sample-iceland-aurora-raw",
+          "provider": "google-drive",
+          "accessNote": "Google Drive folder shared strictly with invited friend emails."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Cabin Porch Northern Lights — Uncut Voiceover",
+          "url": "https://www.youtube.com/watch?v=8G61a19Kk5U",
+          "videoId": "8G61a19Kk5U",
+          "visibility": "private",
+          "thumbnail": "",
+          "accessNote": "Private YouTube video — requires signing into an invited Google account on YouTube."
+        }
+      ]
+    },
+    {
+      "id": "patagonia-lago-pehoe",
+      "title": "Alpenglow Over Cuernos del Paine",
+      "location": "Torres del Paine, Magallanes, Chile",
+      "lat": -51.0977,
+      "lng": -73.0355,
+      "date": "2026-03-11",
+      "tripId": "nordic-patagonia-2026",
+      "author": "Alex",
+      "notes": "After two days of fierce Patagonian crosswinds, the clouds blew clear at dusk and lit up the granite horns like embers above glacial-blue Lago Pehoe. Still the best campsite view any of us have ever woken up to.",
+      "thumbnail": "assets/samples/patagonia-paine.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/patagonia-paine.jpg",
+          "caption": "Boardwalk overlook above Lago Pehoe looking straight across at Paine Grande and the Cuernos."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Patagonia W-Trek & Lago Pehoe",
+          "url": "https://photos.google.com/share/sample-patagonia-w-trek",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album for our trekking group."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Patagonia 4K — Granite Peaks & Turquoise Lakes",
+          "url": "https://www.youtube.com/watch?v=DsXMR7dY35w",
+          "videoId": "DsXMR7dY35w",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted travel reel — plays inline directly inside the viewer."
+        }
+      ]
+    },
+    {
+      "id": "patagonia-grey-glacier",
+      "title": "Kayaking Through Glacier Grey Icebergs",
+      "location": "Lago Grey, Patagonia, Chile",
+      "lat": -51.0012,
+      "lng": -73.1758,
+      "date": "2026-03-14",
+      "tripId": "nordic-patagonia-2026",
+      "author": "Maya",
+      "notes": "Paddled out in drysuits among house-sized electric-blue icebergs drifting down from the Southern Patagonian Ice Field. Filmed the whole crossing on action cams — tap play below for the 4K fjord montage.",
+      "thumbnail": "https://i.ytimg.com/vi/xm68tbtPWGg/hqdefault.jpg",
+      "photos": [],
+      "albums": [
+        {
+          "title": "Glacier Grey Kayaking & Suspension Bridges",
+          "url": "https://photos.google.com/share/sample-patagonia-grey-glacier",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album — access controlled by link invite."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Fjords & Glaciers of Patagonia — 4K Scenic Film",
+          "url": "https://www.youtube.com/watch?v=xm68tbtPWGg",
+          "videoId": "xm68tbtPWGg",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted YouTube video — click Play for inline playback."
+        }
+      ]
+    },
+    {
+      "id": "bigsur-bixby-bridge",
+      "title": "Bixby Creek Bridge at Golden Hour",
+      "location": "Big Sur, California, USA",
+      "lat": 36.3714,
+      "lng": -121.9017,
+      "date": "2026-05-03",
+      "tripId": "pacific-coast-2026",
+      "author": "Sam",
+      "notes": "Rolled south out of Monterey with the windows down as the afternoon marine layer peeled back right at Bixby Canyon. Pulled onto the Old Coast Road turnout just in time to watch the Pacific swell turn silver.",
+      "thumbnail": "assets/samples/bigsur-bixby.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/bigsur-bixby.jpg",
+          "caption": "Bixby Creek's concrete arch spanning the canyon floor above crashing Pacific surf."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Highway 1 Road Trip — Monterey to Cambria",
+          "url": "https://photos.google.com/share/sample-bigsur-pch",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album for our coastal road trip."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Big Sur Highway 1 — 4K Pacific Coast Scenic Drive",
+          "url": "https://www.youtube.com/watch?v=N5UoK8H3GTE",
+          "videoId": "N5UoK8H3GTE",
+          "visibility": "unlisted",
+          "thumbnail": "",
+          "accessNote": "Unlisted driving reel — click Play to watch inline."
+        }
+      ]
+    },
+    {
+      "id": "banff-moraine-lake",
+      "title": "Sunrise Paddle on Moraine Lake",
+      "location": "Banff National Park, Alberta, Canada",
+      "lat": 51.3217,
+      "lng": -116.186,
+      "date": "2026-07-19",
+      "tripId": "pacific-coast-2026",
+      "author": "Jordan",
+      "notes": "Caught the 5:00 AM alpine shuttle into the Valley of the Ten Peaks and scrambled up the Rockpile before breakfast. The glacial flour makes the lake glow an impossible shade of turquoise the moment sunlight clears the ridge.",
+      "thumbnail": "assets/samples/banff-moraine.jpg",
+      "photos": [
+        {
+          "url": "assets/samples/banff-moraine.jpg",
+          "caption": "Valley of the Ten Peaks rising directly behind Moraine Lake's glacial-turquoise shoreline."
+        }
+      ],
+      "albums": [
+        {
+          "title": "Banff, Yoho & Icefields Parkway",
+          "url": "https://photos.google.com/share/sample-banff-moraine-lake",
+          "provider": "google-photos",
+          "accessNote": "Shared Google Photos album — invited friends & family only."
+        }
+      ],
+      "videos": [
+        {
+          "title": "Moraine Lake Canoe Trip & Camp Stories (Friends Only)",
+          "url": "https://www.youtube.com/watch?v=8-Gkt2gmQMw",
+          "videoId": "8-Gkt2gmQMw",
+          "visibility": "private",
+          "thumbnail": "",
+          "accessNote": "Private YouTube video — sign into an invited Google account on YouTube to watch."
+        }
+      ]
+    }
+  ]
+}

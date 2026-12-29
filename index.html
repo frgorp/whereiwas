@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Where I Was — Shared Travel Atlas</title>
+  <meta name="description" content="A shared interactive travel atlas for friends and family to pin memories, link private Google Photos albums, and watch unlisted or invite-only YouTube travel videos." />
+  <meta name="theme-color" content="#FAF8F5" />
+
+  <!-- Editorial serif + humanist sans + crisp mono for coordinates -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Subtle compass favicon (inline SVG data URI, zero external asset dependency) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B85233'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23FAF8F5' stroke-width='1.75'/%3E%3Cpolygon points='16,9 19,16 16,23 13,16' fill='%23FAF8F5'/%3E%3Ccircle cx='16' cy='16' r='1.7' fill='%23B85233'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- Full-viewport interactive map canvas -->
+  <main id="app-main" class="atlas-shell">
+    <div id="map-canvas" class="map-canvas" role="region" aria-label="Interactive travel map"></div>
+
+    <!-- Floating Top Navigation & Filter Bar -->
+    <header id="top-bar" class="top-bar" role="banner">
+      <div class="top-bar__primary">
+        <div class="top-bar__brand-group">
+          <button
+            type="button"
+            id="btn-toggle-drawer"
+            class="icon-btn"
+            aria-label="Toggle travel journal sidebar"
+            aria-controls="journal-drawer"
+            aria-expanded="true"
+            title="Toggle Travel Journal"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <line x1="9" y1="4" x2="9" y2="20"></line>
+            </svg>
+          </button>
+
+          <a href="#" id="brand-home" class="brand-lockup" aria-label="Where I Was — reset view">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <polygon points="15.5,8.5 13.8,13.8 8.5,15.5 10.2,10.2" fill="currentColor" fill-opacity="0.18"></polygon>
+                <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+              </svg>
+            </span>
+            <h1 id="site-title" class="brand-title">Where I Was</h1>
+          </a>
+        </div>
+
+        <!-- Inline filters on desktop; toggleable strip on mobile -->
+        <div id="filter-controls" class="top-bar__filters" role="search" aria-label="Filter travel memories">
+          <div class="search-field">
+            <svg class="search-field__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="filter-search"
+              class="search-field__input"
+              placeholder="Search places, notes, friends…"
+              autocomplete="off"
+              aria-label="Search memories"
+            />
+            <button
+              type="button"
+              id="btn-clear-search"
+              class="search-field__clear"
+              aria-label="Clear search"
+              hidden
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="select-field">
+            <label for="filter-trip" class="sr-only">Filter by trip</label>
+            <select id="filter-trip" class="select-field__control" aria-label="Filter by trip">
+              <option value="all">All trips</option>
+            </select>
+          </div>
+
+          <div class="select-field">
+            <label for="filter-author" class="sr-only">Filter by friend</label>
+            <select id="filter-author" class="select-field__control" aria-label="Filter by friend">
+              <option value="all">All friends</option>
+            </select>
+          </div>
+
+          <div class="select-field">
+            <label for="filter-media" class="sr-only">Filter by media type</label>
+            <select id="filter-media" class="select-field__control" aria-label="Filter by media type">
+              <option value="all">All media</option>
+              <option value="photos">Photos</option>
+              <option value="albums">Albums</option>
+              <option value="videos">Videos</option>
+              <option value="private">Private / ACL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="top-bar__actions">
+          <button
+            type="button"
+            id="btn-mobile-filters"
+            class="icon-btn top-bar__mobile-filter-btn"
+            aria-label="Toggle filters"
+            aria-controls="filter-controls"
+            aria-expanded="false"
+            title="Filter memories"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span id="mobile-filter-dot" class="filter-active-dot" hidden></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-fit-all"
+            class="btn btn--ghost"
+            title="Fit map to all visible pins"
+            aria-label="Fit all visible pins on map"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span class="btn__label">Fit All</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-add-pin"
+            class="btn btn--primary"
+            aria-label="Add a new travel pin"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="btn__label">Add Pin</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-settings"
+            class="icon-btn"
+            aria-label="Map settings and Google Maps API key"
+            title="Settings &amp; Google Maps API Key"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Floating Map Controls Stack (top-right under top bar) -->
+    <div id="map-floating-controls" class="map-floating-controls">
+      <!-- Map Style Switcher -->
+      <div id="map-style-switcher" class="map-style-switcher" role="group" aria-label="Map style">
+        <button type="button" id="btn-style-roadmap" class="map-style-btn is-active" data-map-style="roadmap" aria-pressed="true">Map</button>
+        <button type="button" id="btn-style-satellite" class="map-style-btn" data-map-style="satellite" aria-pressed="false">Satellite</button>
+        <button type="button" id="btn-style-hybrid" class="map-style-btn" data-map-style="hybrid" aria-pressed="false">Hybrid</button>
+        <button type="button" id="btn-style-terrain" class="map-style-btn" data-map-style="terrain" aria-pressed="false">Terrain</button>
+      </div>
+
+      <!-- Non-intrusive Demo Map Mode Status Pill (auto-hidden when Google Maps is active) -->
+      <button
+        type="button"
+        id="map-status-banner"
+        class="status-pill"
+        aria-label="Demo Map active. Click to add Google Maps API key."
+      >
+        <span class="status-pill__dot" aria-hidden="true"></span>
+        <span id="map-status-text" class="status-pill__text">Demo Map · Add Google Maps API key</span>
+      </button>
+    </div>
+
+    <!-- Floating Pick-Location Mode Pill -->
+    <div id="pick-location-banner" class="pick-banner" role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="12" y1="3" x2="12" y2="7"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+        <line x1="3" y1="12" x2="7" y2="12"></line>
+        <line x1="17" y1="12" x2="21" y2="12"></line>
+      </svg>
+      <span>Click anywhere on the map to set pin coordinates</span>
+      <button type="button" id="btn-cancel-pick" class="pick-banner__cancel">Cancel</button>
+    </div>
+
+    <!-- Floating Local Draft Bar (shown when localStorage draft has unsaved changes) -->
+    <div id="draft-bar" class="draft-bar" role="region" aria-label="Unsaved local changes" hidden>
+      <span class="draft-bar__label">
+        <span class="draft-bar__dot" aria-hidden="true"></span>
+        Unsaved local changes
+      </span>
+      <div class="draft-bar__actions">
+        <button type="button" id="btn-export-json" class="draft-bar__btn draft-bar__btn--primary">Export pins.json</button>
+        <button type="button" id="btn-copy-json" class="draft-bar__btn">Copy JSON</button>
+        <button type="button" id="btn-reset-draft" class="draft-bar__btn draft-bar__btn--danger">Reset</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Travel Journal Sidebar / Mobile Bottom Sheet -->
+    <aside
+      id="journal-drawer"
+      class="journal-drawer is-open"
+      aria-label="Travel Journal"
+    >
+      <div class="journal-drawer__handle" aria-hidden="true"></div>
+
+      <div class="journal-drawer__header">
+        <div class="journal-drawer__title-row">
+          <div>
+            <h2 class="journal-drawer__heading">Travel Journal</h2>
+            <p id="journal-count" class="journal-drawer__meta">Loading memories…</p>
+          </div>
+          <button
+            type="button"
+            id="btn-close-drawer"
+            class="icon-btn icon-btn--sm"
+            aria-label="Collapse travel journal"
+            title="Collapse panel"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="journal-drawer__toolbar">
+          <div class="segmented-mini" role="group" aria-label="Journal grouping">
+            <button type="button" id="btn-group-chronological" class="segmented-mini__btn is-active" data-group-mode="chronological" aria-pressed="true">Chronological</button>
+            <button type="button" id="btn-group-trip" class="segmented-mini__btn" data-group-mode="trip" aria-pressed="false">By Trip</button>
+          </div>
+          <button type="button" id="btn-reset-filters" class="text-link-btn" hidden>Clear filters</button>
+        </div>
+
+        <!-- Quick trip filter pills (synced with #filter-trip) -->
+        <div id="trip-pills-strip" class="trip-pills-strip" role="group" aria-label="Quick trip filters"></div>
+      </div>
+
+      <div id="journal-list" class="journal-drawer__list" role="list"></div>
+    </aside>
+  </main>
+
+  <!-- Pin Detail Viewer Modal / Slide-over -->
+  <div id="pin-viewer-backdrop" class="modal-backdrop modal-backdrop--viewer" hidden aria-hidden="true">
+    <section
+      id="pin-viewer-modal"
+      class="viewer-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="viewer-title"
+      tabindex="-1"
+    ></section>
+  </div>
+
+  <!-- Full-screen Photo Lightbox -->
+  <div id="photo-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo lightbox" hidden aria-hidden="true">
+    <button type="button" id="lightbox-close" class="lightbox__close" aria-label="Close photo">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <button type="button" id="lightbox-prev" class="lightbox__nav lightbox__nav--prev" aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <figure class="lightbox__figure">
+      <img id="lightbox-img" class="lightbox__img" src="" alt="" />
+      <figcaption id="lightbox-caption" class="lightbox__caption"></figcaption>
+    </figure>
+    <button type="button" id="lightbox-next" class="lightbox__nav lightbox__nav--next" aria-label="Next photo">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Pin Studio (Create / Edit Pin) Modal -->
+  <div id="pin-editor-backdrop" class="modal-backdrop" hidden aria-hidden="true">
+    <section
+      id="pin-editor-modal"
+      class="modal-dialog modal-dialog--editor"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editor-heading"
+      tabindex="-1"
+    ></section>
+  </div>
+
+  <!-- Settings & Google Maps API Key Modal -->
+  <div id="settings-backdrop" class="modal-backdrop" hidden aria-hidden="true">
+    <section
+      id="settings-modal"
+      class="modal-dialog modal-dialog--settings"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-heading"
+      tabindex="-1"
+    >
+      <header class="modal-header">
+        <div>
+          <p class="eyebrow">Atlas Configuration</p>
+          <h2 id="settings-heading" class="modal-title">Google Maps &amp; Deployment Settings</h2>
+        </div>
+        <button type="button" id="btn-close-settings" class="icon-btn icon-btn--sm" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div id="settings-mode-card" class="settings-status-card">
+          <div class="settings-status-card__row">
+            <span class="settings-status-card__label">Current Map Engine</span>
+            <span id="settings-current-mode" class="badge badge--warm">Demo Map</span>
+          </div>
+          <p id="settings-mode-detail" class="settings-status-card__desc">
+            Showing Carto/Esri tiles in Demo Mode. Add an HTTP-referrer-restricted Google Maps JavaScript API key below to switch live to Google Maps.
+          </p>
+        </div>
+
+        <form id="settings-form" class="form-stack" novalidate>
+          <div class="form-field">
+            <label for="input-gmaps-key" class="form-label">Google Maps JavaScript API Key</label>
+            <input
+              type="text"
+              id="input-gmaps-key"
+              class="form-input form-input--mono"
+              placeholder="AIzaSy…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="form-help">
+              Stored locally in your browser via <code>localStorage</code>. For GitHub Pages, restrict the key by HTTP referrer (e.g., <code>https://username.github.io/*</code>) in Google Cloud Console.
+            </p>
+          </div>
+
+          <div class="form-field">
+            <label for="input-gmaps-mapid" class="form-label">Google Maps Map ID <span class="form-optional">(optional)</span></label>
+            <input
+              type="text"
+              id="input-gmaps-mapid"
+              class="form-input form-input--mono"
+              placeholder="e.g. 8e0a97af9386fef"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p class="form-help">
+              Optional Cloud-based map styling ID. Custom photo &amp; ACL pins work automatically even without a Map ID.
+            </p>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" id="btn-save-gmaps-key" class="btn btn--primary">Save &amp; Activate Google Maps</button>
+            <button type="button" id="btn-clear-gmaps-key" class="btn btn--secondary">Clear Key (Demo Mode)</button>
+          </div>
+        </form>
+
+        <section class="snippet-block" aria-labelledby="snippet-heading">
+          <div class="snippet-block__header">
+            <h3 id="snippet-heading" class="snippet-block__title">Hardcode for GitHub Pages (<code>js/config.js</code>)</h3>
+            <button type="button" id="btn-copy-config-snippet" class="btn btn--ghost btn--sm">Copy snippet</button>
+          </div>
+          <pre id="config-snippet-code" class="snippet-block__code"></pre>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
