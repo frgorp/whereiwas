@@ -12,6 +12,13 @@ import {
   setStoredMapId,
   getEffectiveApiKey,
   getEffectiveMapId,
+  getStoredPhotosClientId,
+  setStoredPhotosClientId,
+  getEffectivePhotosClientId,
+  getStoredFirebaseConfig,
+  setStoredFirebaseConfig,
+  getEffectiveFirebaseConfig,
+  isFirebaseConfigured,
 } from "./config.js";
 
 import {
@@ -24,11 +31,15 @@ import {
   filterPins,
   getPinMediaTypes,
   exportDatasetJson,
+  sanitizePinForStorage,
+  sanitizeTripForStorage,
 } from "./data.js";
 
 import { createMapController } from "./map-engine.js";
 import { createPinViewer } from "./pin-viewer.js";
 import { createPinEditor } from "./pin-editor.js";
+import { createFirebaseStore } from "./firebase-store.js";
+import { createPhotosPickerClient } from "./photos-picker.js";
 import {
   DEFAULT_THEME_ID,
   THEMES,
@@ -54,8 +65,20 @@ function escapeHtml(str) {
 function safeMediaSrc(url) {
   const trimmed = String(url ?? "").trim();
   if (!trimmed) return "";
-  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith("javascript:") || lower.startsWith("vbscript:")) return "";
+  if (lower.startsWith("data:")) {
+    return lower.startsWith("data:image/") ? trimmed : "";
+  }
   return trimmed;
+}
+
+function isDemoQueryEnabled() {
+  try {
+    return new URLSearchParams(window.location.search).get("demo") === "1";
+  } catch {
+    return false;
+  }
 }
 
 function cloneDataset(ds) {
@@ -101,18 +124,38 @@ async function copyTextToClipboard(text) {
   return ok;
 }
 
-function buildConfigSnippet(apiKey = "", mapId = "") {
-  const safeKey = String(apiKey || "YOUR_HTTP_REFERRER_RESTRICTED_KEY").replaceAll('"', '\\"');
-  const safeMapId = String(mapId || "").replaceAll('"', '\\"');
-  return `// js/config.js — commit with an HTTP-referrer-restricted Google Maps API key
+function buildConfigSnippet({
+  apiKey = "",
+  mapId = "",
+  photosClientId = "",
+  firebase = {},
+} = {}) {
+  const esc = (val) => String(val || "").replaceAll('"', '\\"');
+  const safeKey = esc(apiKey || "YOUR_HTTP_REFERRER_RESTRICTED_KEY");
+  const safeMapId = esc(mapId || "");
+  const safePhotosId = esc(photosClientId || "");
+  const fb = {
+    apiKey: esc(firebase?.apiKey || ""),
+    authDomain: esc(firebase?.authDomain || ""),
+    projectId: esc(firebase?.projectId || ""),
+    appId: esc(firebase?.appId || ""),
+  };
+  return `// js/config.js — commit with HTTP-referrer-restricted browser keys (never secrets)
 export const APP_CONFIG = {
-  siteTitle: "${APP_CONFIG.siteTitle}",
-  siteSubtitle: "${APP_CONFIG.siteSubtitle}",
+  siteTitle: "${esc(APP_CONFIG.siteTitle)}",
+  siteSubtitle: "${esc(APP_CONFIG.siteSubtitle)}",
   googleMapsApiKey: "${safeKey}",
   googleMapsMapId: "${safeMapId}",
+  googlePhotosClientId: "${safePhotosId}",
+  firebase: {
+    apiKey: "${fb.apiKey}",
+    authDomain: "${fb.authDomain}",
+    projectId: "${fb.projectId}",
+    appId: "${fb.appId}",
+  },
   defaultCenter: { lat: ${APP_CONFIG.defaultCenter.lat}, lng: ${APP_CONFIG.defaultCenter.lng} },
   defaultZoom: ${APP_CONFIG.defaultZoom},
-  dataUrl: "${APP_CONFIG.dataUrl}",
+  dataUrl: "${esc(APP_CONFIG.dataUrl)}",
 };`;
 }
 
@@ -161,6 +204,16 @@ const dom = {
   journalTripRow: document.getElementById("journal-trip-row"),
   journalTripDot: document.getElementById("journal-trip-dot"),
   journalTripFilter: document.getElementById("journal-trip-filter"),
+  cloudSyncBar: document.getElementById("cloud-sync-bar"),
+  cloudSyncDot: document.getElementById("cloud-sync-dot"),
+  cloudSyncLabel: document.getElementById("cloud-sync-label"),
+  btnCloudAuth: document.getElementById("btn-cloud-auth"),
+  cloudSigninPrompt: document.getElementById("cloud-signin-prompt"),
+  btnPromptSignin: document.getElementById("btn-prompt-signin"),
+  btnPromptSettings: document.getElementById("btn-prompt-settings"),
+  btnPromptDismiss: document.getElementById("btn-prompt-dismiss"),
+  demoContentBar: document.getElementById("demo-content-bar"),
+  btnExitDemoContent: document.getElementById("btn-exit-demo-content"),
   btnGroupChronological: document.getElementById("btn-group-chronological"),
   btnGroupTrip: document.getElementById("btn-group-trip"),
 
@@ -177,6 +230,31 @@ const dom = {
   themePickerSection: document.getElementById("theme-picker-section"),
   themeGrid: document.getElementById("theme-grid"),
   btnResetTheme: document.getElementById("btn-reset-theme"),
+
+  firebaseSettingsSection: document.getElementById("firebase-settings-section"),
+  firebaseStatusBadge: document.getElementById("firebase-status-badge"),
+  firebaseStatusDesc: document.getElementById("firebase-status-desc"),
+  btnSettingsSignin: document.getElementById("btn-settings-signin"),
+  btnSettingsSignout: document.getElementById("btn-settings-signout"),
+  btnExportBackup: document.getElementById("btn-export-backup"),
+  btnImportFirebase: document.getElementById("btn-import-firebase"),
+  inputImportFirebaseFile: document.getElementById("input-import-firebase-file"),
+  firebaseConfigForm: document.getElementById("firebase-config-form"),
+  inputFbApiKey: document.getElementById("input-fb-api-key"),
+  inputFbAuthDomain: document.getElementById("input-fb-auth-domain"),
+  inputFbProjectId: document.getElementById("input-fb-project-id"),
+  inputFbAppId: document.getElementById("input-fb-app-id"),
+  btnSaveFirebase: document.getElementById("btn-save-firebase"),
+  btnDisconnectFirebase: document.getElementById("btn-disconnect-firebase"),
+
+  photosPickerSettingsSection: document.getElementById("photos-picker-settings-section"),
+  pickerConfigBadge: document.getElementById("picker-config-badge"),
+  photosPickerForm: document.getElementById("photos-picker-form"),
+  inputPhotosClientId: document.getElementById("input-photos-client-id"),
+  btnSavePhotosClient: document.getElementById("btn-save-photos-client"),
+  btnClearPhotosClient: document.getElementById("btn-clear-photos-client"),
+  btnSettingsRevokePicker: document.getElementById("btn-settings-revoke-picker"),
+
   settingsForm: document.getElementById("settings-form"),
   settingsCurrentMode: document.getElementById("settings-current-mode"),
   settingsModeDetail: document.getElementById("settings-mode-detail"),
@@ -186,6 +264,10 @@ const dom = {
   btnClearGmapsKey: document.getElementById("btn-clear-gmaps-key"),
   btnCopyConfigSnippet: document.getElementById("btn-copy-config-snippet"),
   configSnippetCode: document.getElementById("config-snippet-code"),
+  demoContentCard: document.getElementById("demo-content-card"),
+  demoContentBadge: document.getElementById("demo-content-badge"),
+  demoContentDesc: document.getElementById("demo-content-desc"),
+  btnToggleDemoContent: document.getElementById("btn-toggle-demo-content"),
 
   toastContainer: document.getElementById("toast-container"),
 };
@@ -210,12 +292,19 @@ const state = {
   drawerOpen: window.innerWidth > 860,
   mapStatus: { mode: "demo", reason: "no-api-key", error: "" },
   activeTheme: getThemeById(DEFAULT_THEME_ID),
+  cloudMode: false,
+  cloudConnecting: false,
+  cloudAuth: { signedIn: false, isEmailVerified: false },
+  demoContentActive: false,
+  savedRealDataset: null,
   activePickSession: null,
 };
 
 let mapController = null;
 let pinViewer = null;
 let pinEditor = null;
+let firebaseStore = null;
+let photosPicker = null;
 
 // ---------------------------------------------------------------------------
 // Toast Notifications
@@ -298,8 +387,321 @@ function setDrawerOpen(open) {
 }
 
 function updateDraftBar() {
-  const activeDraft = hasLocalDraft();
+  const activeDraft = !state.cloudMode && !state.demoContentActive && hasLocalDraft();
   dom.draftBar.hidden = !activeDraft;
+}
+
+function updateDemoContentUI() {
+  const active = Boolean(state.demoContentActive);
+  if (dom.demoContentBar) {
+    dom.demoContentBar.hidden = !active;
+  }
+  if (dom.demoContentBadge) {
+    dom.demoContentBadge.textContent = active ? "Active" : "Off";
+    dom.demoContentBadge.className = active ? "badge badge--success" : "badge badge--warm";
+  }
+  if (dom.btnToggleDemoContent) {
+    dom.btnToggleDemoContent.textContent = active ? "Exit Demo Mode" : "Preview Sample Content";
+  }
+  if (dom.demoContentDesc) {
+    dom.demoContentDesc.textContent = active
+      ? "Currently previewing 12 fictional memories in read-only mode. Exit Demo Mode anytime to return to your own atlas."
+      : "Strictly read-only & in-memory — your real pins, local drafts, and Firebase cloud data stay completely untouched.";
+  }
+}
+
+async function enterDemoContentMode({ closeSettings = true, silent = false } = {}) {
+  if (state.demoContentActive) {
+    if (closeSettings) closeSettingsModal();
+    return;
+  }
+
+  if (dom.btnToggleDemoContent) {
+    dom.btnToggleDemoContent.disabled = true;
+    dom.btnToggleDemoContent.textContent = "Loading sample content…";
+  }
+
+  try {
+    const { getDemoDataset } = await import("./demo-data.js");
+    state.savedRealDataset = cloneDataset(state.dataset);
+    state.demoContentActive = true;
+
+    pinViewer?.close();
+    pinEditor?.close();
+    state.selectedPinId = null;
+    if (dom.cloudSigninPrompt) dom.cloudSigninPrompt.hidden = true;
+
+    state.filters = { query: "", tripId: "all", author: "all", mediaType: "all" };
+    dom.filterSearch.value = "";
+    dom.filterTrip.value = "all";
+    dom.filterAuthor.value = "all";
+    dom.filterMedia.value = "all";
+
+    state.dataset = normalizeDataset(getDemoDataset());
+
+    updateDraftBar();
+    updateDemoContentUI();
+    populateFilterControls();
+    applyFilters({ fitMap: true });
+
+    if (closeSettings) closeSettingsModal();
+    if (!silent) {
+      showToast("Demo preview active — browsing read-only sample memories.", "info", 4200, {
+        replaceKey: "demo-mode",
+      });
+    }
+  } catch (err) {
+    state.demoContentActive = false;
+    state.savedRealDataset = null;
+    updateDemoContentUI();
+    showToast(`Could not load demo content: ${err?.message || "Unknown error"}`, "error");
+  } finally {
+    if (dom.btnToggleDemoContent) {
+      dom.btnToggleDemoContent.disabled = false;
+    }
+    updateDemoContentUI();
+  }
+}
+
+function exitDemoContentMode({ silent = false } = {}) {
+  if (!state.demoContentActive) return;
+
+  state.demoContentActive = false;
+  pinViewer?.close();
+  pinEditor?.close();
+  state.selectedPinId = null;
+
+  if (state.cloudMode) {
+    state.dataset = state.savedRealDataset
+      ? cloneDataset(state.savedRealDataset)
+      : normalizeDataset({ trips: [], pins: [] });
+  } else {
+    const draft = hasLocalDraft() ? loadDraft() : null;
+    state.dataset = draft ? cloneDataset(draft) : cloneDataset(state.repoDataset);
+  }
+  state.savedRealDataset = null;
+
+  state.filters = { query: "", tripId: "all", author: "all", mediaType: "all" };
+  dom.filterSearch.value = "";
+  dom.filterTrip.value = "all";
+  dom.filterAuthor.value = "all";
+  dom.filterMedia.value = "all";
+
+  updateDraftBar();
+  updateCloudSyncUI();
+  updateDemoContentUI();
+  populateFilterControls();
+  applyFilters({ fitMap: true });
+
+  if (!silent) {
+    showToast("Exited Demo Mode — restored your atlas.", "info", 3200, {
+      replaceKey: "demo-mode",
+    });
+  }
+}
+
+function updateCloudSyncUI() {
+  if (!dom.cloudSyncBar) return;
+
+  if (!state.cloudMode) {
+    dom.cloudSyncBar.hidden = true;
+    if (dom.cloudSigninPrompt) dom.cloudSigninPrompt.hidden = true;
+  } else {
+    dom.cloudSyncBar.hidden = false;
+    dom.cloudSyncBar.classList.toggle("is-editor", Boolean(state.cloudAuth.signedIn));
+
+    if (state.cloudConnecting) {
+      dom.cloudSyncLabel.textContent = "Cloud Sync · Connecting…";
+      dom.btnCloudAuth.textContent = "Sign In";
+      dom.btnCloudAuth.disabled = true;
+    } else if (state.cloudAuth.signedIn) {
+      dom.cloudSyncLabel.textContent = "Cloud Sync · Editor";
+      dom.btnCloudAuth.textContent = "Sign Out";
+      dom.btnCloudAuth.disabled = false;
+      if (dom.cloudSigninPrompt) dom.cloudSigninPrompt.hidden = true;
+    } else {
+      dom.cloudSyncLabel.textContent = "Cloud Sync · Read-Only";
+      dom.btnCloudAuth.textContent = "Sign In";
+      dom.btnCloudAuth.disabled = false;
+    }
+  }
+
+  refreshSettingsCloudAndPickerUI();
+}
+
+function refreshSettingsCloudAndPickerUI() {
+  if (dom.firebaseStatusBadge) {
+    if (!state.cloudMode) {
+      dom.firebaseStatusBadge.textContent = "Static Mode";
+      dom.firebaseStatusBadge.className = "badge badge--warm";
+      dom.firebaseStatusDesc.textContent =
+        "Running in Static / Local Draft mode using data/pins.json. Configure Firebase below for live multi-friend cloud sync.";
+      if (dom.btnSettingsSignin) dom.btnSettingsSignin.hidden = true;
+      if (dom.btnSettingsSignout) dom.btnSettingsSignout.hidden = true;
+      if (dom.btnImportFirebase) dom.btnImportFirebase.hidden = true;
+    } else if (state.cloudAuth.signedIn) {
+      dom.firebaseStatusBadge.textContent = "Cloud Sync · Editor";
+      dom.firebaseStatusBadge.className = "badge badge--success";
+      dom.firebaseStatusDesc.textContent =
+        "Signed in for live Firestore editing. Changes sync instantly across all allowlisted friends (zero PII stored).";
+      if (dom.btnSettingsSignin) dom.btnSettingsSignin.hidden = true;
+      if (dom.btnSettingsSignout) dom.btnSettingsSignout.hidden = false;
+      if (dom.btnImportFirebase) dom.btnImportFirebase.hidden = false;
+    } else {
+      dom.firebaseStatusBadge.textContent = "Cloud Sync · Read-Only";
+      dom.firebaseStatusBadge.className = "badge badge--warm";
+      dom.firebaseStatusDesc.textContent =
+        "Connected to Firestore in read-only mode. Sign in with an allowlisted Google account to add or edit pins.";
+      if (dom.btnSettingsSignin) dom.btnSettingsSignin.hidden = false;
+      if (dom.btnSettingsSignout) dom.btnSettingsSignout.hidden = true;
+      if (dom.btnImportFirebase) dom.btnImportFirebase.hidden = true;
+    }
+  }
+
+  if (dom.pickerConfigBadge) {
+    const hasClient = Boolean(getEffectivePhotosClientId());
+    const hasToken = Boolean(photosPicker?.hasActiveToken?.());
+    if (hasToken) {
+      dom.pickerConfigBadge.textContent = "Token Active (Memory Only)";
+      dom.pickerConfigBadge.className = "badge badge--success";
+    } else if (hasClient) {
+      dom.pickerConfigBadge.textContent = "Configured";
+      dom.pickerConfigBadge.className = "badge badge--success";
+    } else {
+      dom.pickerConfigBadge.textContent = "Not Configured";
+      dom.pickerConfigBadge.className = "badge badge--warm";
+    }
+    if (dom.btnSettingsRevokePicker) {
+      dom.btnSettingsRevokePicker.hidden = !hasToken;
+    }
+  }
+}
+
+function showSignedOutEditPrompt() {
+  if (dom.cloudSigninPrompt) {
+    dom.cloudSigninPrompt.hidden = false;
+    setDrawerOpen(true);
+    dom.btnPromptSignin?.focus();
+  }
+  showToast("Sign in with an allowlisted Google account to add or edit pins.", "info", 5000, {
+    replaceKey: "cloud-auth-required",
+  });
+}
+
+async function triggerCloudSignIn() {
+  if (!firebaseStore) return;
+  try {
+    await firebaseStore.signInWithGoogle();
+    showToast("Signed in — Cloud Sync editor ready.", "success");
+  } catch (err) {
+    showToast(err?.message || "Google sign-in was cancelled.", "error", 6000);
+  }
+}
+
+async function triggerCloudSignOut() {
+  if (!firebaseStore) return;
+  try {
+    await firebaseStore.signOut();
+    showToast("Signed out — Cloud Sync is now read-only.", "info");
+  } catch (err) {
+    showToast(err?.message || "Could not sign out.", "error");
+  }
+}
+
+async function connectFirebaseStore(cfg, { fitAfterFirstLoad = false } = {}) {
+  if (firebaseStore) {
+    try {
+      firebaseStore.destroy();
+    } catch {
+      // Ignore cleanup errors
+    }
+    firebaseStore = null;
+  }
+
+  state.cloudMode = true;
+  state.cloudConnecting = true;
+  state.cloudAuth = { signedIn: false, isEmailVerified: false };
+  updateDraftBar();
+  updateCloudSyncUI();
+
+  let hasFitted = !fitAfterFirstLoad;
+  firebaseStore = createFirebaseStore(cfg, {
+    onDatasetChange: (nextDataset) => {
+      state.cloudConnecting = false;
+      const normalized = normalizeDataset(nextDataset);
+      if (state.demoContentActive) {
+        // Buffer latest real Firestore snapshot while user explores read-only Demo Mode
+        state.savedRealDataset = normalized;
+        updateCloudSyncUI();
+        return;
+      }
+      state.dataset = normalized;
+      populateFilterControls();
+      const shouldFit = !hasFitted && state.dataset.pins.length > 0;
+      if (shouldFit) hasFitted = true;
+      applyFilters({ fitMap: shouldFit });
+      updateCloudSyncUI();
+    },
+    onAuthChange: (authState) => {
+      // Strictly PII-free auth state ({ signedIn, isEmailVerified })
+      state.cloudAuth = {
+        signedIn: Boolean(authState?.signedIn),
+        isEmailVerified: Boolean(authState?.isEmailVerified),
+      };
+      updateCloudSyncUI();
+    },
+    onError: (err) => {
+      state.cloudConnecting = false;
+      updateCloudSyncUI();
+      showToast(err?.message || "Cloud Sync error.", "error", 6500);
+    },
+  });
+
+  try {
+    await firebaseStore.init();
+    state.cloudConnecting = false;
+    state.cloudAuth = firebaseStore.getAuthState?.() || state.cloudAuth;
+    updateCloudSyncUI();
+  } catch (err) {
+    state.cloudConnecting = false;
+    updateCloudSyncUI();
+    showToast(err?.message || "Could not connect to Firebase.", "error", 7000);
+  }
+}
+
+async function disconnectFirebaseStore() {
+  if (firebaseStore) {
+    try {
+      firebaseStore.destroy();
+    } catch {
+      // Ignore cleanup errors
+    }
+    firebaseStore = null;
+  }
+  state.cloudMode = false;
+  state.cloudConnecting = false;
+  state.cloudAuth = { signedIn: false, isEmailVerified: false };
+
+  const draft = hasLocalDraft() ? loadDraft() : null;
+  state.dataset = draft ? cloneDataset(draft) : cloneDataset(state.repoDataset);
+  updateDraftBar();
+  updateCloudSyncUI();
+  populateFilterControls();
+  applyFilters({ fitMap: state.dataset.pins.length > 0 });
+}
+
+function downloadDatasetBackup() {
+  const json = exportDatasetJson(state.dataset);
+  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "pins.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Downloaded pins.json backup.", "success");
 }
 
 // ---------------------------------------------------------------------------
@@ -366,9 +768,22 @@ function refreshSettingsModalStatus() {
 }
 
 function updateConfigSnippetPreview() {
-  const key = dom.inputGmapsKey.value.trim() || getEffectiveApiKey();
-  const mapId = dom.inputGmapsMapId.value.trim() || getEffectiveMapId();
-  dom.configSnippetCode.textContent = buildConfigSnippet(key, mapId);
+  const key = dom.inputGmapsKey?.value.trim() || getEffectiveApiKey();
+  const mapId = dom.inputGmapsMapId?.value.trim() || getEffectiveMapId();
+  const photosClientId = dom.inputPhotosClientId?.value.trim() || getEffectivePhotosClientId();
+  const effectiveFb = getEffectiveFirebaseConfig();
+  const firebase = {
+    apiKey: dom.inputFbApiKey?.value.trim() || effectiveFb.apiKey || "",
+    authDomain: dom.inputFbAuthDomain?.value.trim() || effectiveFb.authDomain || "",
+    projectId: dom.inputFbProjectId?.value.trim() || effectiveFb.projectId || "",
+    appId: dom.inputFbAppId?.value.trim() || effectiveFb.appId || "",
+  };
+  dom.configSnippetCode.textContent = buildConfigSnippet({
+    apiKey: key,
+    mapId,
+    photosClientId,
+    firebase,
+  });
 }
 
 function renderThemePicker() {
@@ -415,20 +830,39 @@ function selectTheme(themeId, { persist = true, notify = false } = {}) {
   return theme;
 }
 
-function openSettingsModal({ focusThemes = false } = {}) {
+function openSettingsModal({ focusSection = "" } = {}) {
   dom.inputGmapsKey.value = getStoredApiKey();
   dom.inputGmapsMapId.value = getStoredMapId();
+
+  const storedFb = getStoredFirebaseConfig();
+  if (dom.inputFbApiKey) dom.inputFbApiKey.value = storedFb.apiKey || "";
+  if (dom.inputFbAuthDomain) dom.inputFbAuthDomain.value = storedFb.authDomain || "";
+  if (dom.inputFbProjectId) dom.inputFbProjectId.value = storedFb.projectId || "";
+  if (dom.inputFbAppId) dom.inputFbAppId.value = storedFb.appId || "";
+
+  if (dom.inputPhotosClientId) {
+    dom.inputPhotosClientId.value = getStoredPhotosClientId();
+  }
+
   renderThemePicker();
+  refreshSettingsCloudAndPickerUI();
   refreshSettingsModalStatus();
+  updateDemoContentUI();
   updateConfigSnippetPreview();
   dom.settingsBackdrop.hidden = false;
   dom.settingsBackdrop.setAttribute("aria-hidden", "false");
 
   const modalBody = dom.settingsModal.querySelector(".modal-body");
-  if (focusThemes && dom.themePickerSection) {
+  if (focusSection === "themes" && dom.themePickerSection) {
     if (modalBody) modalBody.scrollTop = 0;
     const activeCard = dom.themeGrid?.querySelector(".theme-card.is-active") || dom.themeGrid?.querySelector(".theme-card");
     activeCard?.focus();
+  } else if (focusSection === "photos-picker" && dom.photosPickerSettingsSection) {
+    dom.photosPickerSettingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    dom.inputPhotosClientId?.focus();
+  } else if (focusSection === "firebase" && dom.firebaseSettingsSection) {
+    dom.firebaseSettingsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    dom.inputFbApiKey?.focus();
   } else {
     dom.inputGmapsKey.focus();
   }
@@ -924,12 +1358,7 @@ function bindEvents() {
   // Journal card clicks, welcome CTA, & empty reset button
   dom.journalList.addEventListener("click", (event) => {
     if (event.target.closest("#empty-add-pin-btn")) {
-      pinViewer.close();
-      pinEditor.openCreate({
-        trips: state.dataset.trips,
-        authors: getUniqueAuthors(state.dataset.pins),
-        tripPalette: state.activeTheme?.tripPalette,
-      });
+      requestOpenCreatePin();
       return;
     }
     if (event.target.closest('[data-action="empty-reset-filters"]')) {
@@ -945,20 +1374,40 @@ function bindEvents() {
     }
   });
 
+  // Cloud Sync quick auth bar & signed-out prompt
+  dom.btnCloudAuth?.addEventListener("click", () => {
+    if (state.cloudAuth.signedIn) {
+      triggerCloudSignOut();
+    } else {
+      triggerCloudSignIn();
+    }
+  });
+  dom.btnPromptSignin?.addEventListener("click", triggerCloudSignIn);
+  dom.btnPromptSettings?.addEventListener("click", () => openSettingsModal({ focusSection: "firebase" }));
+  dom.btnPromptDismiss?.addEventListener("click", () => {
+    if (dom.cloudSigninPrompt) dom.cloudSigninPrompt.hidden = true;
+  });
+
+  // Demo Content Mode toggle & exit buttons
+  dom.btnToggleDemoContent?.addEventListener("click", () => {
+    if (state.demoContentActive) {
+      exitDemoContentMode();
+      closeSettingsModal();
+    } else {
+      enterDemoContentMode({ closeSettings: true });
+    }
+  });
+  dom.btnExitDemoContent?.addEventListener("click", () => {
+    exitDemoContentMode();
+  });
+
   // Fit All
   dom.btnFitAll.addEventListener("click", () => {
     mapController?.fitToPins(state.filteredPins);
   });
 
   // Add Pin
-  dom.btnAddPin.addEventListener("click", () => {
-    pinViewer.close();
-    pinEditor.openCreate({
-      trips: state.dataset.trips,
-      authors: getUniqueAuthors(state.dataset.pins),
-      tripPalette: state.activeTheme?.tripPalette,
-    });
-  });
+  dom.btnAddPin.addEventListener("click", requestOpenCreatePin);
 
   // Map Style Switcher
   dom.mapStyleSwitcher.addEventListener("click", (event) => {
@@ -975,12 +1424,120 @@ function bindEvents() {
   });
 
   // Demo Map Status Pill, Quick Theme Button, & Settings Button
-  dom.mapStatusBanner.addEventListener("click", () => openSettingsModal({ focusThemes: false }));
-  dom.themeBtn?.addEventListener("click", () => openSettingsModal({ focusThemes: true }));
-  dom.btnSettings.addEventListener("click", () => openSettingsModal({ focusThemes: false }));
+  dom.mapStatusBanner.addEventListener("click", () => openSettingsModal());
+  dom.themeBtn?.addEventListener("click", () => openSettingsModal({ focusSection: "themes" }));
+  dom.btnSettings.addEventListener("click", () => openSettingsModal());
   dom.btnCloseSettings.addEventListener("click", closeSettingsModal);
   dom.settingsBackdrop.addEventListener("click", (event) => {
     if (event.target === dom.settingsBackdrop) closeSettingsModal();
+  });
+
+  // Settings — Cloud Sync (Firebase) & Google Photos Picker
+  [dom.inputFbApiKey, dom.inputFbAuthDomain, dom.inputFbProjectId, dom.inputFbAppId, dom.inputPhotosClientId].forEach((el) => {
+    el?.addEventListener("input", updateConfigSnippetPreview);
+  });
+
+  dom.btnSettingsSignin?.addEventListener("click", triggerCloudSignIn);
+  dom.btnSettingsSignout?.addEventListener("click", triggerCloudSignOut);
+  dom.btnExportBackup?.addEventListener("click", downloadDatasetBackup);
+
+  dom.btnImportFirebase?.addEventListener("click", () => {
+    if (state.demoContentActive) {
+      showToast("Demo preview is read-only — exit Demo Mode to add your own memories.", "info", 4500, {
+        replaceKey: "demo-readonly",
+      });
+      return;
+    }
+    dom.inputImportFirebaseFile?.click();
+  });
+
+  dom.inputImportFirebaseFile?.addEventListener("change", async () => {
+    const file = dom.inputImportFirebaseFile.files?.[0];
+    dom.inputImportFirebaseFile.value = "";
+    if (!file || !firebaseStore) return;
+    try {
+      const text = await file.text();
+      const parsed = normalizeDataset(JSON.parse(text));
+      const sanitized = {
+        ...parsed,
+        trips: parsed.trips.map(sanitizeTripForStorage),
+        pins: parsed.pins.map(sanitizePinForStorage),
+      };
+      await firebaseStore.importDataset(sanitized);
+      showToast(`Imported ${sanitized.pins.length} pins and ${sanitized.trips.length} trips into Firebase.`, "success");
+    } catch (err) {
+      showToast(err?.message || "Could not import JSON into Firebase.", "error", 7000);
+    }
+  });
+
+  dom.firebaseConfigForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const cfg = {
+      apiKey: dom.inputFbApiKey?.value.trim() || "",
+      authDomain: dom.inputFbAuthDomain?.value.trim() || "",
+      projectId: dom.inputFbProjectId?.value.trim() || "",
+      appId: dom.inputFbAppId?.value.trim() || "",
+    };
+    if (!isFirebaseConfigured(cfg)) {
+      showToast("Enter Firebase API Key, Auth Domain, and Project ID to connect.", "error");
+      return;
+    }
+    setStoredFirebaseConfig(cfg);
+    updateConfigSnippetPreview();
+    await connectFirebaseStore(getEffectiveFirebaseConfig(), { fitAfterFirstLoad: true });
+    showToast("Connected to Firebase Cloud Sync.", "success");
+  });
+
+  dom.btnDisconnectFirebase?.addEventListener("click", async () => {
+    setStoredFirebaseConfig(null);
+    if (dom.inputFbApiKey) dom.inputFbApiKey.value = "";
+    if (dom.inputFbAuthDomain) dom.inputFbAuthDomain.value = "";
+    if (dom.inputFbProjectId) dom.inputFbProjectId.value = "";
+    if (dom.inputFbAppId) dom.inputFbAppId.value = "";
+    updateConfigSnippetPreview();
+    if (isFirebaseConfigured(getEffectiveFirebaseConfig())) {
+      showToast("Cleared local Firebase override (hardcoded APP_CONFIG.firebase is still active).", "info");
+    } else {
+      await disconnectFirebaseStore();
+      showToast("Disconnected from Firebase — running in Static / Local Draft mode.", "info");
+    }
+  });
+
+  dom.photosPickerForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const clientId = dom.inputPhotosClientId?.value.trim() || "";
+    setStoredPhotosClientId(clientId);
+    photosPicker?.setClientId?.(getEffectivePhotosClientId());
+    refreshSettingsCloudAndPickerUI();
+    updateConfigSnippetPreview();
+    showToast(
+      clientId ? "Saved Google Photos Picker OAuth Client ID." : "Cleared Google Photos Picker Client ID.",
+      "success"
+    );
+  });
+
+  dom.btnClearPhotosClient?.addEventListener("click", async () => {
+    setStoredPhotosClientId("");
+    if (dom.inputPhotosClientId) dom.inputPhotosClientId.value = "";
+    try {
+      await photosPicker?.revokeSession?.();
+    } catch {
+      // Ignore revoke error on clear
+    }
+    photosPicker?.setClientId?.(getEffectivePhotosClientId());
+    refreshSettingsCloudAndPickerUI();
+    updateConfigSnippetPreview();
+    showToast("Cleared Google Photos Picker Client ID & revoked any memory token.", "info");
+  });
+
+  dom.btnSettingsRevokePicker?.addEventListener("click", async () => {
+    try {
+      await photosPicker?.revokeSession?.();
+      refreshSettingsCloudAndPickerUI();
+      showToast("Revoked Google Photos Picker access token from memory.", "success");
+    } catch (err) {
+      showToast(err?.message || "Could not revoke token.", "error");
+    }
   });
 
   // Watercolor Theme Picker inside Settings Modal
@@ -1092,6 +1649,45 @@ function bindEvents() {
   });
 }
 
+function requestOpenCreatePin() {
+  if (state.demoContentActive) {
+    showToast("Demo preview is read-only — exit Demo Mode to add your own memories.", "info", 4500, {
+      replaceKey: "demo-readonly",
+    });
+    return;
+  }
+  if (state.cloudMode && !state.cloudAuth.signedIn) {
+    showSignedOutEditPrompt();
+    return;
+  }
+  pinViewer.close();
+  pinEditor.openCreate({
+    trips: state.dataset.trips,
+    authors: getUniqueAuthors(state.dataset.pins),
+    tripPalette: state.activeTheme?.tripPalette,
+    cloudMode: state.cloudMode,
+  });
+}
+
+function requestOpenEditPin(pin) {
+  if (state.demoContentActive) {
+    showToast("Demo preview is read-only — exit Demo Mode to add your own memories.", "info", 4500, {
+      replaceKey: "demo-readonly",
+    });
+    return;
+  }
+  if (state.cloudMode && !state.cloudAuth.signedIn) {
+    showSignedOutEditPrompt();
+    return;
+  }
+  pinEditor.openEdit(pin, {
+    trips: state.dataset.trips,
+    authors: getUniqueAuthors(state.dataset.pins),
+    tripPalette: state.activeTheme?.tripPalette,
+    cloudMode: state.cloudMode,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Bootstrap
 // ---------------------------------------------------------------------------
@@ -1109,17 +1705,18 @@ async function init() {
   dom.mapCanvas.dataset.mapStyle = state.mapStyle;
   setDrawerOpen(state.drawerOpen);
 
+  // Create lazy Google Photos Picker client (zero network calls until user clicks Pick)
+  photosPicker = createPhotosPickerClient({
+    clientId: getEffectivePhotosClientId(),
+  });
+
   // Instantiate Pin Viewer & Pin Studio Editor
   pinViewer = createPinViewer({
     backdropEl: dom.pinViewerBackdrop,
     modalEl: dom.pinViewerModal,
     lightboxEl: dom.photoLightbox,
     onEdit: (pin) => {
-      pinEditor.openEdit(pin, {
-        trips: state.dataset.trips,
-        authors: getUniqueAuthors(state.dataset.pins),
-        tripPalette: state.activeTheme?.tripPalette,
-      });
+      requestOpenEditPin(pin);
     },
     onNavigate: (nextPin) => {
       openPinDetail(nextPin, { pan: true });
@@ -1136,27 +1733,62 @@ async function init() {
   pinEditor = createPinEditor({
     backdropEl: dom.pinEditorBackdrop,
     modalEl: dom.pinEditorModal,
+    photosPicker,
     onStartPickLocation: startPickLocation,
-    onSave: ({ pin, newTrip, isEdit }) => {
-      const nextTrips = newTrip
-        ? [...state.dataset.trips, newTrip]
+    onOpenPickerSettings: () => openSettingsModal({ focusSection: "photos-picker" }),
+    onSave: async ({ pin, newTrip, isEdit }) => {
+      if (state.demoContentActive) {
+        throw new Error("Demo preview is read-only — exit Demo Mode to add your own memories.");
+      }
+      const cleanPin = sanitizePinForStorage(pin);
+      const cleanTrip = newTrip ? sanitizeTripForStorage(newTrip) : null;
+
+      if (state.cloudMode && firebaseStore) {
+        if (cleanTrip) {
+          await firebaseStore.saveTrip(cleanTrip);
+        }
+        await firebaseStore.savePin(cleanPin);
+        state.selectedPinId = cleanPin.id;
+        mapController?.selectPin(cleanPin.id);
+        mapController?.panToPin(cleanPin, 11);
+        showToast(
+          isEdit
+            ? `Updated "${cleanPin.title}" in Cloud Sync.`
+            : `Saved "${cleanPin.title}" to Cloud Sync.`,
+          "success"
+        );
+        return;
+      }
+
+      const nextTrips = cleanTrip
+        ? [...state.dataset.trips, cleanTrip]
         : [...state.dataset.trips];
 
       const nextPins = isEdit
-        ? state.dataset.pins.map((p) => (p.id === pin.id ? pin : p))
-        : [pin, ...state.dataset.pins];
+        ? state.dataset.pins.map((p) => (p.id === cleanPin.id ? cleanPin : p))
+        : [cleanPin, ...state.dataset.pins];
 
       persistDraftAndRefresh(
         { ...state.dataset, trips: nextTrips, pins: nextPins },
         {
-          focusPinId: pin.id,
+          focusPinId: cleanPin.id,
           toastMessage: isEdit
-            ? `Updated "${pin.title}" in local draft.`
-            : `Pinned "${pin.title}" to local draft.`,
+            ? `Updated "${cleanPin.title}" in local draft.`
+            : `Pinned "${cleanPin.title}" to local draft.`,
         }
       );
     },
-    onDelete: (pinId, pinTitle) => {
+    onDelete: async (pinId, pinTitle) => {
+      if (state.demoContentActive) {
+        throw new Error("Demo preview is read-only — exit Demo Mode to edit your own memories.");
+      }
+      if (state.cloudMode && firebaseStore) {
+        await firebaseStore.deletePin(pinId);
+        state.selectedPinId = null;
+        showToast(`Deleted "${pinTitle}" from Cloud Sync.`, "success");
+        return;
+      }
+
       const nextPins = state.dataset.pins.filter((p) => p.id !== pinId);
       state.selectedPinId = null;
       persistDraftAndRefresh(
@@ -1168,7 +1800,7 @@ async function init() {
 
   bindEvents();
 
-  // Load repository dataset (and apply local draft if present)
+  // Load repository dataset (used in Static mode & as fallback if user disconnects Firebase)
   try {
     state.repoDataset = await loadDataset(APP_CONFIG.dataUrl);
   } catch (err) {
@@ -1176,12 +1808,18 @@ async function init() {
     state.repoDataset = normalizeDataset({ trips: [], pins: [] });
   }
 
-  const draft = hasLocalDraft() ? loadDraft() : null;
-  state.dataset = draft ? cloneDataset(draft) : cloneDataset(state.repoDataset);
-  updateDraftBar();
-  populateFilterControls();
-  state.filteredPins = filterPins(state.dataset.pins, state.filters);
-  renderJournal();
+  const fbConfig = getEffectiveFirebaseConfig();
+  const useCloud = isFirebaseConfigured(fbConfig);
+
+  if (!useCloud) {
+    const draft = hasLocalDraft() ? loadDraft() : null;
+    state.dataset = draft ? cloneDataset(draft) : cloneDataset(state.repoDataset);
+    updateDraftBar();
+    updateCloudSyncUI();
+    populateFilterControls();
+    state.filteredPins = filterPins(state.dataset.pins, state.filters);
+    renderJournal();
+  }
 
   // Initialize Map Engine
   try {
@@ -1206,6 +1844,16 @@ async function init() {
     }
   } catch (err) {
     showToast(`Map failed to initialize: ${err.message}`, "error", 8000);
+  }
+
+  // Boot Firebase Cloud Sync ONLY when configured (0 Firebase network requests otherwise!)
+  if (useCloud) {
+    await connectFirebaseStore(fbConfig, { fitAfterFirstLoad: !isDemoQueryEnabled() });
+  }
+
+  // Opt-in Demo Content Mode via ?demo=1 (lazy-loads js/demo-data.js only when requested)
+  if (isDemoQueryEnabled()) {
+    await enterDemoContentMode({ closeSettings: false, silent: true });
   }
 }
 

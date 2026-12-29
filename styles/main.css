@@ -955,6 +955,116 @@ code {
   margin-top: 10px;
 }
 
+/* Compact Firebase Cloud Sync Bar (zero PII) */
+.cloud-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 8px 6px 11px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 253, 248, 0.86);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-xs);
+}
+
+.cloud-sync-bar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cloud-sync-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-ochre);
+  box-shadow: 0 0 0 3px rgba(212, 149, 59, 0.22);
+  flex-shrink: 0;
+}
+
+.cloud-sync-bar.is-editor .cloud-sync-bar__dot {
+  background: var(--accent-meadow);
+  box-shadow: 0 0 0 3px rgba(88, 142, 104, 0.24);
+}
+
+.cloud-sync-bar__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cloud-signin-prompt {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--accent-amber-soft);
+  border: 1px solid rgba(212, 149, 59, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cloud-signin-prompt__text {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.4;
+}
+
+.cloud-signin-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Read-only Demo Content Mode bar (tucked in drawer header, zero top-bar bloat) */
+.demo-content-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 8px 6px 11px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 253, 248, 0.9);
+  background-image: radial-gradient(ellipse 75% 140% at 8% 50%, rgba(75, 143, 178, 0.16), transparent 68%);
+  border: 1px solid rgba(75, 143, 178, 0.34);
+  box-shadow: var(--shadow-xs);
+}
+
+.demo-content-bar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.demo-content-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-cerulean);
+  box-shadow: 0 0 0 3px rgba(75, 143, 178, 0.22);
+  flex-shrink: 0;
+}
+
+.demo-content-bar__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .segmented-mini {
   display: inline-flex;
   padding: 3px;
@@ -2559,6 +2669,183 @@ code {
   padding-left: 18px;
 }
 
+/* Media Import Tools Stack: EXIF Dropzone + Google Photos Picker */
+.import-tools-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Google Photos Picker Card (ACL-only default, zero PII) */
+.picker-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(75, 143, 178, 0.34);
+  background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(ellipse 65% 130% at 4% 20%, rgba(75, 143, 178, 0.13), transparent 68%),
+    radial-gradient(ellipse 55% 130% at 96% 85%, rgba(212, 149, 59, 0.11), transparent 68%);
+  box-shadow: var(--shadow-xs);
+}
+
+.picker-box__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.picker-box__title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.picker-box__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent-ocean-soft);
+  color: var(--accent-ocean);
+  flex-shrink: 0;
+}
+
+.picker-box__title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.picker-box__sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.picker-box__privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-forest-soft);
+  color: var(--accent-forest);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.picker-box__optin {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-parchment);
+  border: 1px solid var(--border-hairline);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.picker-box__optin input[type="checkbox"] {
+  margin: 2px 0 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.picker-box__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.picker-box__unconfigured {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  flex: 1 1 200px;
+}
+
+.picker-box__fallback-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-ocean);
+}
+
+.picker-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-forest);
+  line-height: 1.45;
+}
+
+.picker-status.is-warning {
+  color: var(--accent-amber);
+}
+
+/* Scrubbed Thumbnail Preview Bar in Pin Studio */
+.thumb-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+}
+
+.thumb-preview-bar__img {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-hairline);
+  flex-shrink: 0;
+}
+
+.thumb-preview-bar__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.thumb-preview-bar__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-forest);
+}
+
+/* Highlighted Pick on Map CTA after Google Photos pick */
+#btn-pick-on-map.is-highlighted {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft);
+}
+
 /* EXIF Dropzone — Hand-Tinted Sketchbook Box */
 .exif-dropzone {
   position: relative;
@@ -2901,6 +3188,37 @@ code {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-section__head > :first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.settings-section__head .badge {
+  flex-shrink: 0;
+}
+
+.settings-section-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-paper);
+  background-image: radial-gradient(ellipse 60% 130% at 95% 20%, rgba(75, 143, 178, 0.1), transparent 68%);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-xs);
 }
 
 .settings-status-card {

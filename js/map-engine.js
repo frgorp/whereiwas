@@ -1862,17 +1862,22 @@ function createLeafletAdapter(containerEl, L, { center, zoom, style, onZoomOrIdl
 
   const panTo = (lat, lng, targetZoom) => {
     const currentZoom = map.getZoom();
+    const currentCenter = map.getCenter();
     const nextZoom = Number.isFinite(targetZoom) ? targetZoom : currentZoom;
-    const shouldAnimate = nextZoom === currentZoom;
+    const isShortPan =
+      nextZoom === currentZoom &&
+      Math.abs(lat - currentCenter.lat) < 10 &&
+      Math.abs(lng - currentCenter.lng) < 10;
     map.stop();
     map.setView([lat, lng], nextZoom, {
-      animate: shouldAnimate,
+      animate: isShortPan,
       duration: 0.35,
     });
   };
 
   const fitBounds = (coordsList, maxZoom = MAX_FIT_ZOOM) => {
     if (!coordsList.length) return;
+    map.stop();
     const bounds = L.latLngBounds(coordsList.map((c) => [c.lat, c.lng]));
     const pad = computeFitPadding(containerEl);
     map.fitBounds(bounds, {
@@ -2564,6 +2569,9 @@ export async function createMapController(containerEl, options = {}) {
       }
     }
     lastClickedClusterKey = null;
+    if (validPinEntries.length === 0) {
+      selectedPinId = null;
+    }
     renderMarkers();
   }
 

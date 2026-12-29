@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Where I Was — Zero-PII Cloud Firestore Security Rules
+//
+// Setup in Firebase Console (Firestore -> Data):
+//   Create a top-level collection named `allowlist`, and add one empty document
+//   per invited friend whose Document ID is their exact verified Google email
+//   address (e.g. `allowlist/friend@gmail.com`).
+//
+// Because `/allowlist/{email}` has `allow read, write: if false;`, friend email
+// addresses are never committed to Git and can never be listed or read by any
+// browser client.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAllowlistedEditor() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowlist/$(request.auth.token.email));
+    }
+
+    function isValidTripData(data) {
+      return data.keys().hasOnly(['id', 'name', 'color'])
+        && data.keys().hasAll(['id', 'name', 'color'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 120
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.color is string && data.color.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$');
+    }
+
+    function isValidPinData(data) {
+      return data.keys().hasOnly([
+          'id',
+          'title',
+          'location',
+          'lat',
+          'lng',
+          'date',
+          'tripId',
+          'author',
+          'notes',
+          'thumbnail',
+          'photos',
+          'albums',
+          'videos',
+          'updatedAt'
+        ])
+        && data.keys().hasAll(['id', 'title', 'lat', 'lng'])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 120
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && (!('location' in data) || (data.location is string && data.location.size() <= 240))
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && (!('date' in data) || (data.date is string && (data.date == '' || data.date.matches('^\\d{4}-\\d{2}-\\d{2}$'))))
+        && (!('tripId' in data) || (data.tripId is string && data.tripId.size() <= 120))
+        && (!('author' in data) || (data.author is string && data.author.size() <= 80))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 10000))
+        && (!('thumbnail' in data) || (data.thumbnail is string && data.thumbnail.size() <= 120000))
+        && (!('photos' in data) || (data.photos is list && data.photos.size() <= 30))
+        && (!('albums' in data) || (data.albums is list && data.albums.size() <= 20))
+        && (!('videos' in data) || (data.videos is list && data.videos.size() <= 20))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 40));
+    }
+
+    // Managed exclusively in Firebase Console; never client-readable or writable.
+    match /allowlist/{email} {
+      allow read, write: if false;
+    }
+
+    match /pins/{pinId} {
+      // Public atlas reads; change to `allow read: if isAllowlistedEditor();` for private-only reads.
+      allow read: if true;
+      allow create, update: if isAllowlistedEditor() && isValidPinData(request.resource.data);
+      allow delete: if isAllowlistedEditor();
+    }
+
+    match /trips/{tripId} {
+      // Public atlas reads; change to `allow read: if isAllowlistedEditor();` for private-only reads.
+      allow read: if true;
+      allow create, update: if isAllowlistedEditor() && isValidTripData(request.resource.data);
+      allow delete: if isAllowlistedEditor();
+    }
+
+    // Default deny all other collections and paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Where I Was
 
-A zero-build, static interactive travel atlas designed for a close circle of friends & family — hosted straight from **GitHub Pages**, styled with **10 built-in Studio Ghibli–inspired watercolor themes**, powered by **Google Maps** (with an automatic **Demo Map** fallback), and built for **privacy-by-ACL** media sharing via **Google Photos** and **YouTube**.
+A zero-build, static interactive travel atlas designed for a close circle of friends & family — hosted straight from **GitHub Pages**, styled with **10 built-in Studio Ghibli–inspired watercolor themes**, powered by **Google Maps** (with an automatic **Demo Map** fallback), optionally synced live via **Firebase Cloud Firestore** + **Google Photos Picker API**, and engineered around **privacy-by-ACL** and **zero unnecessary PII**.
 
-> **AI Disclaimer**: The application code, 10 Studio Ghibli–inspired watercolor themes, and documentation in this repository were created with AI assistance. Review configuration, API key restrictions, and sharing settings before deploying with personal travel data.
+> **AI Disclaimer**: The application code, 10 Studio Ghibli–inspired watercolor themes, Firestore security rules, and documentation in this repository were created with AI assistance. Review configuration, API key restrictions, Firestore rules, and sharing settings before deploying with personal travel data.
 
 ---
 
@@ -48,15 +48,17 @@ Switch themes live at any time via the **palette icon** in the top bar or **Sett
 ## Features
 
 - **Zero build step**: Pure HTML5, CSS3, and native ES Modules. Commit and deploy directly to GitHub Pages.
-- **Clean production start**: Ships with an empty `data/pins.json` (`trips: []`, `pins: []`) and a welcoming empty state so no demo/test data ever leaks onto your live site.
+- **Clean production start + opt-in Demo Content Mode**: Ships with an empty `data/pins.json` (`trips: []`, `pins: []`) and a welcoming empty state so no demo/test data ever leaks onto your live site. Anyone can preview a populated 12-pin atlas on demand via **Settings → Demo Content Mode** (or `?demo=1`), lazily imported in memory from `js/demo-data.js` with self-contained watercolor SVG postcards — strictly read-only and never modifying `data/pins.json`, `localStorage` drafts, or Firestore.
+- **Optional Live Cloud Sync (Firebase)**: Connect a free Firebase project (Cloud Firestore + allowlisted Google Sign-In) so your ~4 friends can add, edit, and delete pins directly in the browser with real-time sync — no Git commits needed. When unconfigured, the app runs 100% in Static / Local Draft mode with zero Firebase network requests.
+- **Google Photos Picker API (in Pin Studio)**: Pick photos straight from Google Photos using the minimal `photospicker.mediaitems.readonly` scope. Defaults to **ACL-only** (`thumbnail: ""`, zero image bytes saved), with an opt-in checkbox to generate a canvas-re-encoded, EXIF-scrubbed preview thumbnail (`<= 400px` JPEG).
+- **Strict Zero-PII Architecture**: Never stores or renders friend emails, Firebase UIDs, Google display names/avatars, Google Photos media IDs, original filenames, camera/EXIF metadata, sub-second timestamps, expiring `baseUrl`s, or OAuth access tokens.
 - **10 live Ghibli watercolor themes**: Defaults to **Totoro's Sunlit Meadow** with zero extra CSS or font requests on initial load; other themes load lazily on selection.
 - **Google Maps + graceful Demo Map fallback**: Renders custom photo & cartographic ACL markers with smooth clustering and per-theme watercolor map styles on Google Maps when an API key is configured, and falls back seamlessly to an interactive Leaflet Demo Map (using keyless Esri tiles) whenever no key is set or if Google Maps auth fails.
-- **Privacy-by-ACL media model**: Keep heavy or sensitive photos and videos off your GitHub repository. Link shared Google Photos / iCloud / Google Drive / Flickr albums and commit either lightweight public thumbnails or **ACL-only metadata pins** (`thumbnail: ""`).
 - **Dual-mode YouTube support**:
   - **Unlisted (Inline Embed)**: Shows a click-to-play thumbnail facade and streams inline on click with zero upfront iframe bloat.
   - **Private (Google Sign-In Required)**: Displays an explicit lock-badged twilight cinema card (never a broken `ytimg` thumbnail) with a direct *"Watch on YouTube (Sign-in Required)"* CTA plus an optional *"Try Inline Embed"* toggle for browsers signed into an invited Google account.
-- **Browser Pin Studio + Client-Side EXIF**: Drop a JPEG straight onto Pin Studio to read EXIF GPS & capture date locally in your browser (nothing is uploaded), pick coordinates right on the map, preview live via `localStorage` drafts, and export a clean `data/pins.json`.
-- **Batch CLI importer**: `scripts/import_photos.py` scans a folder of travel JPEGs with zero third-party Python dependencies and merges pin stubs into `data/pins.json`.
+- **Mobile-first ergonomics**: Single-row mobile top bar down to `360px`, `40×40px` touch targets, `16px` mobile inputs (preventing iOS Safari auto-zoom), safe-area inset handling, and dynamic mobile/landscape map framing.
+- **Local JPEG EXIF & Batch CLI Importer**: Drop a JPEG onto Pin Studio to read GPS & date locally in the browser, or run `scripts/import_photos.py` (zero third-party Python dependencies) to batch-merge pin stubs into `data/pins.json`.
 
 ---
 
@@ -75,36 +77,90 @@ Switch themes live at any time via the **palette icon** in the top bar or **Sett
 
 ---
 
+## Optional: Setting Up Live Cloud Sync (Firebase)
+
+Without Firebase configured, **Where I Was** runs completely offline-friendly in **Static / Local Draft** mode (`data/pins.json` + browser `localStorage` draft + Export JSON) and makes **zero** Firebase network requests. To let your ~4 friends save and sync pins live without touching Git:
+
+1. **Create a Firebase project** on the free **Spark** plan at [console.firebase.google.com](https://console.firebase.google.com/).
+2. **Enable Google Sign-In**:
+   - Open **Authentication → Sign-in method**, enable **Google**, and save.
+   - Under **Authentication → Settings → Authorized domains**, add `<your-username>.github.io` (and `localhost` is already included for local testing).
+3. **Create a Cloud Firestore database** in production mode (**Firestore Database → Create database**).
+4. **Add your ~4 friends to the server-side allowlist**:
+   - In **Firestore Database → Data**, click **Start collection** and name it `allowlist`.
+   - For each friend allowed to edit, add a document whose **Document ID** is their exact verified Google email address (e.g. `friend@gmail.com`). Leave the document fields empty (or a single dummy field like `enabled: true`).
+   - Because `/allowlist/{email}` has `allow read, write: if false;`, friend email addresses are **never committed to Git** and **can never be queried or listed by any browser**.
+5. **Deploy [`firestore.rules`](firestore.rules)**:
+   - Copy the contents of [`firestore.rules`](firestore.rules) into **Firestore Database → Rules** and click **Publish** (or deploy via `firebase deploy --only firestore:rules`).
+   - *Optional private reads*: By default, `firestore.rules` allows public read access (`allow read: if true;`) so anyone with your atlas URL can browse while only allowlisted editors can write. To make reads invite-only too, change both `allow read: if true;` lines in `firestore.rules` to `allow read: if isAllowlistedEditor();`.
+6. **Connect the web app**:
+   - In **Project Settings → Your apps → Web app (`</>`)**, copy `apiKey`, `authDomain`, `projectId`, and `appId`.
+   - Either paste them in **Settings → Cloud Sync (Firebase)** (saved only to your browser's `localStorage`), or commit those public Firebase web config identifiers into `APP_CONFIG.firebase` in `js/config.js` so all friends connect automatically.
+   - *Migrating existing `pins.json`*: Use **Settings → Cloud Sync → Import JSON into Firebase** once signed in as an allowlisted editor, and **Export Backup `pins.json`** any time you want a local snapshot.
+
+---
+
+## Optional: Setting Up Google Photos Picker API
+
+Because Google deprecated the Google Photos Library API shared-album listing endpoints in March 2025, Pin Studio integrates the official **Google Photos Picker API** so friends can pick photos directly from their Google Photos library:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), select your project and enable **Google Photos Picker API** under **APIs & Services → Library**.
+2. Configure the **OAuth consent screen** (**Google Auth Platform → Branding / Audience**):
+   - Choose **External** and keep the Publishing status in **Testing** mode.
+   - Add your ~4 friends' Google email addresses under **Test users**.
+   - **Why Testing mode is ideal**: For a small friends-and-family atlas (up to 100 test users), staying in Testing mode completely avoids Google's public OAuth app verification process!
+3. Create an **OAuth 2.0 Client ID** (**Clients → Create Client → Web application**):
+   - Add **Authorized JavaScript origins**:
+     - `https://<your-username>.github.io`
+     - `http://localhost:8000` (optional, for local preview)
+   - Copy the generated Client ID (`xxxx.apps.googleusercontent.com`).
+4. Paste the Client ID into **Settings → Google Photos Picker API** (or `?photosClientId=...` or `APP_CONFIG.googlePhotosClientId` in `js/config.js`).
+
+---
+
+## Strict Zero-PII & Privacy-by-ACL Architecture
+
+**Where I Was** is designed so personal identifiers and private camera metadata never leak into Firestore, `localStorage`, `data/pins.json`, or the rendered DOM:
+
+- **Minimal OAuth scope**: The Google Photos Picker requests **only** `https://www.googleapis.com/auth/photospicker.mediaitems.readonly` — never `email`, `profile`, `openid`, or `photoslibrary`.
+- **Memory-only tokens & mandatory session cleanup**: Picker OAuth access tokens live strictly inside closure memory (never `localStorage`, `sessionStorage`, cookies, or `window`), include a one-click **Disconnect & Revoke Token** button, and always call `DELETE /v1/sessions/{id}` on completion, cancellation, or error.
+- **ACL-only default & canvas EXIF scrubbing**:
+  - Picking photos defaults to **ACL-only** (`thumbnail: ""`, zero image bytes stored) — extracting only coarse `YYYY-MM-DD` date granularity and item counts, while immediately discarding Google `mediaItemId`, original filename, camera make/model, full sub-second `createTime`, and expiring `baseUrl`.
+  - If a user explicitly checks *"Generate EXIF-scrubbed preview thumbnail"*, the image is fetched in memory and re-encoded through an offscreen `<canvas>` (`<= 400px` JPEG), stripping 100% of binary EXIF/IPTC/XMP headers before saving.
+- **Zero Firebase user PII in UI or storage**: `js/firebase-store.js` exposes only `{ signedIn, isEmailVerified }` to the UI (`"Cloud Sync · Editor"` / `"Cloud Sync · Read-Only"`) — never rendering, logging, or storing Google emails, Firebase UIDs, display names, or profile avatar URLs.
+- **Defense-in-depth storage whitelisting**: Both client-side `sanitizePinForStorage()` / `sanitizeTripForStorage()` (`js/data.js`) and server-side `firestore.rules` (`data.keys().hasOnly([...])`) enforce an exact allowlist of non-PII fields and block expiring `*.googleusercontent.com` / `photos.googleapis.com` URLs.
+- **Album ACLs & Dual-Mode YouTube**:
+  - Store full-resolution albums in **Google Photos** (or iCloud / Google Drive / Flickr) and link them with access notes; leave `thumbnail: ""` and `photos: []` for ACL-only stops.
+  - **Unlisted YouTube** (`visibility: "unlisted"`) renders a click-to-play facade (`i.ytimg.com`) -> inline `<iframe>`.
+  - **Private YouTube** (`visibility: "private"`) renders a lock-badged twilight cinema card (never requesting broken `i.ytimg.com` thumbnails) with a direct **Watch on YouTube (Sign-in Required)** link plus an optional **Try Inline Embed** toggle for browsers signed into an invited Google account.
+- **Optional Full-Site Access Control**: To gate the entire static site behind login as well, either switch `firestore.rules` to `allow read: if isAllowlistedEditor();` or deploy to **Cloudflare Pages** fronted by **Cloudflare Access** (email/Google allowlist, zero code changes).
+
+---
+
 ## Setting Up a Google Maps API Key
 
-Without an API key, **Where I Was** opens automatically in **Demo Map** mode so you can explore, switch themes, and add pins right away. To switch to **Google Maps** (Roadmap, Satellite, Hybrid, Terrain):
+Without an API key, **Where I Was** opens automatically in **Demo Map** mode (keyless Esri tiles via Leaflet). To switch to **Google Maps** (Roadmap with per-theme Ghibli watercolor `styles`, Satellite, Hybrid, Terrain):
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/) and create or select a project.
-2. Enable **Maps JavaScript API** under **APIs & Services → Library**.
-3. Create an API key under **APIs & Services → Credentials → Create Credentials → API key**.
-4. **Lock down the key** (client-side browser keys cannot be hidden from page visitors, so restrictions are essential):
-   - **Application restrictions**: Choose **Websites (HTTP referrers)** and add:
-     - `https://<your-username>.github.io/*`
-     - `http://localhost:*/*` (optional, for local testing)
-   - **API restrictions**: Restrict the key to **Maps JavaScript API** only.
-   - **Quotas & billing safety**: Set a low daily Maps JavaScript API quota cap and a monthly billing alert in Google Cloud Console.
-5. **Cost note**: Google Maps Platform includes a generous free monthly usage threshold for Dynamic Maps loads — a small private atlas shared among ~4 friends and family stays comfortably within the free tier.
-
-### Activating & Keeping Your Key Private
-
-Key resolution follows this precedence:
-
-1. **URL parameter** (handy for quick tests): `?key=YOUR_API_KEY` (and optional `&mapId=YOUR_MAP_ID`)
-2. **Browser Settings modal (`localStorage`)** — *keep the repo completely key-free*: Click the **Demo Map** status pill or the **Settings** icon, paste your key, and click **Save & Activate Google Maps**. Each friend saves it once in their own browser without committing any key to Git.
-3. **GitHub Actions Secret deploy step** — *also keeps the repo key-free*: Store your restricted key in GitHub **Settings → Secrets and variables → Actions** and inject it into `js/config.js` during a Pages workflow deploy.
-4. **Hardcoded restricted key in `js/config.js`** (simplest zero-CI setup when GCP HTTP-referrer, API, and daily quota restrictions are enabled):
+1. Go to [Google Cloud Console](https://console.cloud.google.com/) and enable **Maps JavaScript API**.
+2. Create an API key under **APIs & Services → Credentials** and lock it down:
+   - **Application restrictions**: **Websites (HTTP referrers)** → `https://<your-username>.github.io/*` (and optionally `http://localhost:*/*`).
+   - **API restrictions**: **Maps JavaScript API** only.
+   - **Quotas & billing safety**: Set a low daily quota cap and billing alert (the free monthly usage tier easily covers ~4 friends/family).
+3. Activate via `?key=YOUR_API_KEY`, **Settings → Google Maps API** (`localStorage`, keeps repo key-free), a **GitHub Actions Secret** deploy step, or `APP_CONFIG.googleMapsApiKey` in `js/config.js`:
 
 ```js
 export const APP_CONFIG = {
   siteTitle: "Where I Was",
   siteSubtitle: "Shared travel atlas for friends & family",
   googleMapsApiKey: "YOUR_RESTRICTED_API_KEY",
-  googleMapsMapId: "", // optional; custom photo pins work even without a Map ID
+  googleMapsMapId: "",
+  googlePhotosClientId: "",
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: "",
+  },
   defaultCenter: { lat: 24, lng: 12 },
   defaultZoom: 2.5,
   dataUrl: "data/pins.json",
@@ -113,41 +169,22 @@ export const APP_CONFIG = {
 
 ---
 
-## Privacy: Unlisted vs Private YouTube, Album ACLs & Private Hosting
-
-Because GitHub Pages sites are typically public, **Where I Was** separates *map storytelling* from *private media storage* rather than relying on a fragile static password gate:
-
-### Album Sharing (Google Photos, iCloud, Google Drive, Flickr)
-- Store full-resolution albums in **Google Photos** (or iCloud / Google Drive / Flickr) and share them only with your group.
-- Paste the shared album URL into a pin's `albums` list along with an optional `accessNote`.
-- For stops with family portraits or candid moments you don't want hosted publicly, leave `thumbnail: ""` and `photos: []`. The map renders a clean **ACL emblem pin** and the viewer explains that photos are protected by the album provider's sharing permissions.
-
-### YouTube Modes
-| Mode | `visibility` value | Behavior in Where I Was | Best for |
-| --- | --- | --- | --- |
-| **Unlisted** | `"unlisted"` | Shows a crisp YouTube thumbnail facade (`i.ytimg.com`) and injects an inline YouTube `<iframe>` on click. | Scenic clips you're comfortable sharing with anyone who has the atlas link. |
-| **Private** | `"private"` | Renders a lock-badged card without relying on public `ytimg` thumbnails, with a primary **Watch on YouTube (Sign-in Required)** link and an optional **Try Inline Embed** button (works when the viewer's browser is signed into an invited Google account with YouTube cookies enabled). | Personal family/friend clips restricted strictly to invited Google accounts in YouTube Studio. |
-
-### Optional Full-Site Access Control
-If you also want to hide pin locations, titles, and notes from the public internet, deploy this same static repository to **Cloudflare Pages** and enable **Cloudflare Access** with an email/Google login allowlist for your friends and family (zero app code changes required).
-
----
-
 ## Adding Your First Pins
 
-`data/pins.json` starts cleanly empty (`trips: []`, `pins: []`). Add your own travel stops in either of two ways:
+`data/pins.json` starts cleanly empty (`trips: []`, `pins: []`). Want to explore a populated map first? Open **Settings → Demo Content Mode** and click **Preview Sample Content** (or visit `?demo=1`) to browse 12 sample stops across 4 trips with self-contained watercolor SVG postcards, albums, and Unlisted/Private YouTube videos — strictly read-only and in-memory, with a one-click **Exit Demo** button.
 
-### Option 1: Pin Studio (In-Browser Editor)
+Add your own travel stops in any of two ways:
 
-1. Click **+ Add Your First Pin** in the Travel Journal (or **+ Add Pin** in the top bar / **Edit Pin** inside any existing pin viewer).
-2. Either **drop a JPEG photo** to extract EXIF GPS coordinates and capture date locally in the browser, click **Pick on Map** to drop a coordinate visually, or enter latitude/longitude directly.
-3. Fill in the title, location, trip, friend/author, notes, optional cover thumbnail, shared album links, and YouTube links (selecting **Unlisted** or **Private** per video).
-4. Click **Save Pin to Draft** to preview live in your browser (saved to a `localStorage` draft).
-5. Click **Export pins.json** from the draft banner to download or copy the updated JSON, replace `data/pins.json`, and commit/push to GitHub.
+### Option 1: Pin Studio (Live Cloud Sync or Local Draft)
+
+1. Click **+ Add Your First Pin** in the Travel Journal (or **+ Add Pin** in the top bar / **Edit Pin** inside any pin viewer).
+2. Populate date/coordinates via **Pick from Google Photos**, local **JPEG EXIF drag-and-drop** (processed strictly in-browser), **Pick on Map**, or manual entry.
+3. Fill in title, location, trip, friend/author label, notes, shared album links, and YouTube links (**Unlisted** or **Private**).
+4. Click **Save Pin** — when Firebase Cloud Sync is connected and you are signed in, the pin syncs immediately for everyone; in Static mode, it saves to a local draft so you can click **Export `pins.json`** and commit to GitHub.
 
 ### Option 2: Batch CLI Importer (`scripts/import_photos.py`)
 
-Use the included Python 3 script to scan a folder of JPEG travel photos, read EXIF GPS coordinates and `DateTimeOriginal` (zero third-party Python packages required), and merge pin stubs into `data/pins.json`:
+Use the included zero-dependency Python 3 CLI to scan a folder of JPEG photos, extract EXIF GPS & `DateTimeOriginal`, and merge pin stubs into `data/pins.json`:
 
 ```bash
 # ACL-only import (reads EXIF GPS & date; does not copy any images into the repo)
@@ -158,8 +195,7 @@ python3 scripts/import_photos.py \
   --author Maya \
   --album-url "https://photos.app.goo.gl/your-shared-album"
 
-# Optional: also generate web-sized JPEG thumbnails (uses Pillow if installed,
-# or ImageMagick `convert` as fallback)
+# Optional: also generate web-sized JPEG thumbnails (Pillow or ImageMagick fallback)
 python3 scripts/import_photos.py \
   --input ~/Photos/KyotoTrip \
   --output data/pins.json \
@@ -169,59 +205,10 @@ python3 scripts/import_photos.py \
   --thumbs-dir assets/thumbs
 ```
 
-Run `python3 scripts/import_photos.py --help` to see all options (`--trip-color`, `--album-title`, `--access-note`, `--thumb-max-size`, `--recursive`, `--dry-run`). Photos without GPS EXIF are skipped gracefully without failing the import, and re-running the command merges cleanly by pin ID while preserving hand-edited notes and media links.
-
----
-
-## Dataset Schema (`data/pins.json`)
-
-```json
-{
-  "version": 1,
-  "updatedAt": "2026-12-29",
-  "trips": [
-    { "id": "japan-autumn-2025", "name": "Japan Autumn Trail", "color": "#D46A4C" }
-  ],
-  "pins": [
-    {
-      "id": "kyoto-arashiyama",
-      "title": "Arashiyama Bamboo Dawn",
-      "location": "Kyoto, Japan",
-      "lat": 35.0168,
-      "lng": 135.6713,
-      "date": "2025-11-08",
-      "tripId": "japan-autumn-2025",
-      "author": "Maya",
-      "notes": "Morning light through the bamboo grove.",
-      "thumbnail": "assets/thumbs/kyoto-bamboo.jpg",
-      "photos": [
-        { "url": "assets/thumbs/kyoto-bamboo.jpg", "caption": "Sunrise walk." }
-      ],
-      "albums": [
-        {
-          "title": "Kyoto RAW Selects",
-          "url": "https://photos.google.com/share/...",
-          "provider": "google-photos",
-          "accessNote": "Shared with invited friends on Google Photos."
-        }
-      ],
-      "videos": [
-        {
-          "title": "Japan Autumn Reel",
-          "url": "https://www.youtube.com/watch?v=VIDEO_ID",
-          "videoId": "VIDEO_ID",
-          "visibility": "unlisted",
-          "thumbnail": "",
-          "accessNote": "Unlisted YouTube video — plays inline."
-        }
-      ]
-    }
-  ]
-}
-```
+Run `python3 scripts/import_photos.py --help` for all options (`--trip-color`, `--album-title`, `--access-note`, `--thumb-max-size`, `--recursive`, `--dry-run`).
 
 ---
 
 ## Contributing & Architecture
 
-See [AGENTS.md](AGENTS.md) for the full file map, ES module export contracts, 10-theme watercolor architecture, Google Photos ACL & dual-mode YouTube rationale, visual guardrails, and local verification checklist for contributors and coding agents.
+See [AGENTS.md](AGENTS.md) for the full file map, ES module export contracts, Zero-PII & Firestore security rules design, 10-theme watercolor architecture, mobile guardrails, and verification checklist for contributors and coding agents.

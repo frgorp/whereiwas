@@ -15,7 +15,7 @@
   <!-- Hand-painted compass favicon (inline SVG data URI, zero external asset dependency) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D46A4C'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23FBF6EB' stroke-width='1.75'/%3E%3Cpolygon points='16,8.5 19,16 16,23.5 13,16' fill='%23FBF6EB'/%3E%3Ccircle cx='16' cy='16' r='1.7' fill='%2322342E'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="styles/main.css?v=3" />
+  <link rel="stylesheet" href="styles/main.css?v=5" />
 </head>
 <body>
   <!-- Full-viewport interactive map canvas -->
@@ -272,6 +272,34 @@
           <button type="button" id="btn-reset-filters" class="text-link-btn" hidden>Clear filters</button>
         </div>
 
+        <!-- Compact Firebase Cloud Sync bar (shown only when Firebase is configured; zero PII) -->
+        <div id="cloud-sync-bar" class="cloud-sync-bar" role="status" aria-live="polite" hidden>
+          <div class="cloud-sync-bar__status">
+            <span id="cloud-sync-dot" class="cloud-sync-bar__dot" aria-hidden="true"></span>
+            <span id="cloud-sync-label" class="cloud-sync-bar__label">Cloud Sync · Read-Only</span>
+          </div>
+          <button type="button" id="btn-cloud-auth" class="btn btn--secondary btn--sm">Sign In</button>
+        </div>
+
+        <!-- Signed-out inline prompt when user tries to add/edit in Cloud Sync mode -->
+        <div id="cloud-signin-prompt" class="cloud-signin-prompt" role="alert" hidden>
+          <p class="cloud-signin-prompt__text">Sign in with an allowlisted Google account to add or edit pins.</p>
+          <div class="cloud-signin-prompt__actions">
+            <button type="button" id="btn-prompt-signin" class="btn btn--primary btn--sm">Sign In with Google</button>
+            <button type="button" id="btn-prompt-settings" class="btn btn--ghost btn--sm">Settings</button>
+            <button type="button" id="btn-prompt-dismiss" class="text-link-btn" aria-label="Dismiss sign-in prompt">Dismiss</button>
+          </div>
+        </div>
+
+        <!-- Read-only Demo Content Mode bar (hidden by default) -->
+        <div id="demo-content-bar" class="demo-content-bar" role="status" aria-live="polite" hidden>
+          <div class="demo-content-bar__status">
+            <span class="demo-content-bar__dot" aria-hidden="true"></span>
+            <span class="demo-content-bar__label">Demo preview · Sample content</span>
+          </div>
+          <button type="button" id="btn-exit-demo-content" class="btn btn--secondary btn--sm">Exit Demo</button>
+        </div>
+
         <!-- Journal trip filter dropdown (synced with #filter-trip) -->
         <div class="journal-trip-row" id="journal-trip-row" hidden>
           <span class="journal-trip-row__dot" id="journal-trip-dot" aria-hidden="true"></span>
@@ -371,8 +399,97 @@
 
         <hr class="settings-divider" />
 
+        <!-- Cloud Sync (Firebase Firestore + Allowlisted Google Sign-In) -->
+        <section id="firebase-settings-section" class="settings-section" aria-labelledby="firebase-settings-heading">
+          <div class="settings-section__head">
+            <div>
+              <h3 id="firebase-settings-heading" class="settings-section-title">Cloud Sync (Firebase)</h3>
+              <p class="form-help">Optional live Firestore sync for ~4 allowlisted friends. Leave blank for zero-backend static mode.</p>
+            </div>
+            <span id="firebase-status-badge" class="badge badge--warm">Static Mode</span>
+          </div>
+
+          <div class="settings-section-card">
+            <p id="firebase-status-desc" class="settings-status-card__desc" style="margin-top:0;">
+              Running in Static / Local Draft mode using <code>data/pins.json</code>. Configure Firebase below for live multi-friend cloud sync.
+            </p>
+            <div class="settings-actions" style="margin-top: 10px;">
+              <button type="button" id="btn-settings-signin" class="btn btn--primary btn--sm" hidden>Sign In with Google</button>
+              <button type="button" id="btn-settings-signout" class="btn btn--secondary btn--sm" hidden>Sign Out</button>
+              <button type="button" id="btn-export-backup" class="btn btn--ghost btn--sm">Export Backup pins.json</button>
+              <button type="button" id="btn-import-firebase" class="btn btn--ghost btn--sm" hidden>Import JSON into Cloud</button>
+              <input type="file" id="input-import-firebase-file" accept=".json,application/json" class="sr-only" />
+            </div>
+          </div>
+
+          <form id="firebase-config-form" class="form-stack" style="margin-top: 12px;" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="input-fb-api-key" class="form-label">Firebase API Key</label>
+                <input type="text" id="input-fb-api-key" class="form-input form-input--mono" placeholder="AIzaSy…" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="form-field">
+                <label for="input-fb-auth-domain" class="form-label">Auth Domain</label>
+                <input type="text" id="input-fb-auth-domain" class="form-input form-input--mono" placeholder="my-atlas.firebaseapp.com" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="form-field">
+                <label for="input-fb-project-id" class="form-label">Project ID</label>
+                <input type="text" id="input-fb-project-id" class="form-input form-input--mono" placeholder="my-atlas" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="form-field">
+                <label for="input-fb-app-id" class="form-label">App ID <span class="form-optional">(optional)</span></label>
+                <input type="text" id="input-fb-app-id" class="form-input form-input--mono" placeholder="1:123456:web:abcdef" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <p class="form-help">
+              Editor allowlisting is enforced server-side via Firestore <code>/allowlist/{email}</code> rules. No friend email, UID, display name, or avatar is ever stored in Firestore, <code>localStorage</code>, or the DOM.
+            </p>
+            <div class="settings-actions">
+              <button type="submit" id="btn-save-firebase" class="btn btn--primary btn--sm">Save &amp; Connect Firebase</button>
+              <button type="button" id="btn-disconnect-firebase" class="btn btn--secondary btn--sm">Disconnect (Static Mode)</button>
+            </div>
+          </form>
+        </section>
+
+        <hr class="settings-divider" />
+
+        <!-- Google Photos Picker API -->
+        <section id="photos-picker-settings-section" class="settings-section" aria-labelledby="photos-picker-heading">
+          <div class="settings-section__head">
+            <div>
+              <h3 id="photos-picker-heading" class="settings-section-title">Google Photos Picker API</h3>
+              <p class="form-help">Pick travel dates &amp; optional scrubbed thumbnails directly from Google Photos inside Pin Studio.</p>
+            </div>
+            <span id="picker-config-badge" class="badge badge--warm">Not Configured</span>
+          </div>
+
+          <form id="photos-picker-form" class="settings-section-card form-stack" novalidate>
+            <div class="form-field">
+              <label for="input-photos-client-id" class="form-label">OAuth 2.0 Web Client ID</label>
+              <input
+                type="text"
+                id="input-photos-client-id"
+                class="form-input form-input--mono"
+                placeholder="1234567890-abc.apps.googleusercontent.com"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <p class="form-help">
+                Requests strictly <code>photospicker.mediaitems.readonly</code>. OAuth tokens live only in JS memory (never <code>localStorage</code>), picker sessions are deleted immediately, and zero filenames, camera metadata, or Google media IDs are retained.
+              </p>
+            </div>
+            <div class="settings-actions">
+              <button type="submit" id="btn-save-photos-client" class="btn btn--primary btn--sm">Save Client ID</button>
+              <button type="button" id="btn-clear-photos-client" class="btn btn--secondary btn--sm">Clear</button>
+              <button type="button" id="btn-settings-revoke-picker" class="btn btn--danger btn--sm" hidden>Disconnect &amp; Revoke Token</button>
+            </div>
+          </form>
+        </section>
+
+        <hr class="settings-divider" />
+
         <h3 class="settings-section-title" style="margin-bottom: 10px;">Google Maps API</h3>
-        <div id="settings-mode-card" class="settings-status-card">
+        <div id="settings-mode-card" class="settings-status-card settings-section-card">
           <div class="settings-status-card__row">
             <span class="settings-status-card__label">Current Map Engine</span>
             <span id="settings-current-mode" class="badge badge--warm">Demo Map</span>
@@ -426,6 +543,28 @@
           </div>
           <pre id="config-snippet-code" class="snippet-block__code"></pre>
         </section>
+
+        <hr class="settings-divider" />
+
+        <!-- Opt-in Demo Content Mode (tucked at bottom of Settings) -->
+        <section id="demo-content-section" class="settings-section" aria-labelledby="demo-content-heading">
+          <div class="settings-section__head">
+            <div>
+              <h3 id="demo-content-heading" class="settings-section-title">Demo Content Mode</h3>
+              <p class="form-help">Explore the atlas populated with 12 fictional memories, hand-painted watercolor postcards, shared albums, and Unlisted/Private YouTube videos.</p>
+            </div>
+            <span id="demo-content-badge" class="badge badge--warm">Off</span>
+          </div>
+
+          <div id="demo-content-card" class="settings-section-card">
+            <p id="demo-content-desc" class="settings-status-card__desc" style="margin-top:0;">
+              Strictly read-only &amp; in-memory — your real pins, local drafts, and Firebase cloud data stay completely untouched.
+            </p>
+            <div class="settings-actions" style="margin-top: 10px;">
+              <button type="button" id="btn-toggle-demo-content" class="btn btn--secondary btn--sm">Preview Sample Content</button>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
   </div>
@@ -433,6 +572,6 @@
   <!-- Toast notifications -->
   <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

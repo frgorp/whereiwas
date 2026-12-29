@@ -296,6 +296,24 @@
   box-shadow: 0 0 0 1.5px #934252, var(--shadow-sm);
 }
 
+.cloud-sync-bar,
+.demo-content-bar,
+.settings-section-card,
+.picker-box {
+  background-color: #faf5ea;
+  border-color: rgba(90, 122, 76, 0.32);
+}
+
+.demo-content-bar {
+  background-image: radial-gradient(ellipse 75% 140% at 8% 50%, rgba(79, 117, 119, 0.18), transparent 68%);
+}
+
+.picker-box {
+  background-image:
+    radial-gradient(ellipse 65% 130% at 4% 20%, rgba(90, 122, 76, 0.14), transparent 68%),
+    radial-gradient(ellipse 55% 130% at 96% 85%, rgba(212, 164, 66, 0.14), transparent 68%);
+}
+
 /* Archival Specimen-Mounted Pins & Botanical Pigment Clusters (preserving Leaflet guardrails) */
 .wiw-pin__frame {
   background: #faf5ea;

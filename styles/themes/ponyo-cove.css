@@ -336,6 +336,37 @@
   color: #fffdf7;
 }
 
+/* Cloud Sync Bar, Demo Content Bar, Settings Section Cards & Google Photos Picker Box */
+.cloud-sync-bar {
+  background: rgba(43, 155, 150, 0.12);
+  border: 1.5px solid rgba(43, 155, 150, 0.28);
+  border-radius: 14px;
+  color: var(--ink-primary);
+}
+
+.demo-content-bar {
+  background: rgba(245, 196, 81, 0.24);
+  border: 1.5px solid rgba(230, 161, 46, 0.5);
+  border-radius: 14px;
+  color: var(--ink-primary);
+}
+
+.settings-section-card {
+  background: #fffdf7;
+  border: 2px solid rgba(43, 155, 150, 0.22);
+  border-radius: 18px;
+}
+
+.picker-box {
+  background-color: #fffdf7;
+  background-image:
+    radial-gradient(ellipse 68% 125% at 6% 40%, rgba(43, 155, 150, 0.14), transparent 68%),
+    radial-gradient(ellipse 55% 125% at 96% 60%, rgba(234, 106, 86, 0.12), transparent 68%);
+  border: 2px dashed rgba(43, 155, 150, 0.42);
+  border-radius: 18px;
+  color: var(--ink-primary);
+}
+
 /* Chunky Gouache Sticker Pins & Bubbly Concentric Clusters */
 .wiw-pin__frame {
   border-radius: 18px;

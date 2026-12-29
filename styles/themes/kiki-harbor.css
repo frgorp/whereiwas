@@ -324,3 +324,24 @@
   border-color: #c84736;
   box-shadow: 0 0 0 3px rgba(200, 71, 54, 0.16);
 }
+
+/* Cloud Sync Bar, Demo Content Bar, Google Photos Picker Box & Settings Section Cards */
+.cloud-sync-bar,
+.demo-content-bar {
+  background: rgba(255, 253, 249, 0.92);
+  border-color: rgba(44, 106, 160, 0.28);
+  color: #1a2f42;
+}
+
+.demo-content-bar {
+  background-image: radial-gradient(ellipse 70% 140% at 8% 50%, rgba(224, 159, 75, 0.2), transparent 68%);
+  border-color: rgba(200, 71, 54, 0.34);
+}
+
+.picker-box,
+.settings-section-card {
+  background-color: #fffdf9;
+  background-image: radial-gradient(ellipse 65% 130% at 8% 30%, rgba(44, 106, 160, 0.1), transparent 68%);
+  border-color: rgba(44, 106, 160, 0.28);
+  color: #1a2f42;
+}

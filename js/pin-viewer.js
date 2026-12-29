@@ -47,7 +47,11 @@ function safeExternalUrl(url) {
 function safeMediaSrc(url) {
   const trimmed = String(url ?? "").trim();
   if (!trimmed) return "";
-  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith("javascript:") || lower.startsWith("vbscript:")) return "";
+  if (lower.startsWith("data:")) {
+    return lower.startsWith("data:image/") ? trimmed : "";
+  }
   return trimmed;
 }
 

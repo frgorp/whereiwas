@@ -725,3 +725,48 @@ code {
   border-color: #f2b84b;
   background: rgba(242, 184, 75, 0.16);
 }
+
+/* Cloud Sync Bar, Demo Content Bar, Google Photos Picker Box & Settings Section Cards (Twilight) */
+.cloud-sync-bar,
+.demo-content-bar {
+  background: rgba(22, 29, 44, 0.94);
+  border-color: rgba(242, 184, 75, 0.34);
+  color: #fbf0d9;
+}
+
+.demo-content-bar {
+  background-image: radial-gradient(ellipse 75% 150% at 10% 50%, rgba(242, 184, 75, 0.2), transparent 68%);
+  border-color: rgba(242, 184, 75, 0.48);
+}
+
+.demo-content-bar .btn,
+.cloud-sync-bar .btn {
+  border-color: rgba(242, 184, 75, 0.38);
+  color: #fbf0d9;
+}
+
+.picker-box,
+.settings-section-card {
+  background-color: #1e283c;
+  background-image:
+    radial-gradient(ellipse 68% 120% at 8% 20%, rgba(90, 179, 170, 0.14), transparent 68%),
+    radial-gradient(ellipse 58% 120% at 94% 85%, rgba(242, 184, 75, 0.12), transparent 68%);
+  border-color: rgba(242, 184, 75, 0.32);
+  color: #fbf0d9;
+}
+
+.picker-box__title,
+.settings-section-card__title {
+  color: #fbf0d9;
+}
+
+.picker-box__sub,
+.picker-box__status,
+.picker-box__optin,
+.settings-section-card__desc {
+  color: #d6c7aa;
+}
+
+.picker-box input[type="checkbox"] {
+  accent-color: #f2b84b;
+}

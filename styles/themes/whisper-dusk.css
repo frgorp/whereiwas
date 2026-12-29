@@ -205,6 +205,24 @@
   box-shadow: 0 0 0 1.5px #b84c50, var(--shadow-sm);
 }
 
+.cloud-sync-bar,
+.demo-content-bar,
+.settings-section-card,
+.picker-box {
+  background-color: #fffaf4;
+  border-color: rgba(199, 109, 126, 0.24);
+}
+
+.demo-content-bar {
+  background-image: radial-gradient(ellipse 75% 140% at 8% 50%, rgba(107, 115, 168, 0.18), transparent 68%);
+}
+
+.picker-box {
+  background-image:
+    radial-gradient(ellipse 65% 130% at 4% 20%, rgba(244, 195, 163, 0.28), transparent 68%),
+    radial-gradient(ellipse 55% 130% at 96% 85%, rgba(107, 115, 168, 0.14), transparent 68%);
+}
+
 /* Romantic Warm-Glow Postcard Pins & Clusters (preserving all Leaflet thumb guardrails) */
 .wiw-pin__frame {
   background: #fff9f1;

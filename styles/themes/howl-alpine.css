@@ -370,3 +370,26 @@
   border-color: #5a7dc2;
   box-shadow: 0 0 0 3px rgba(90, 125, 194, 0.18);
 }
+
+/* Cloud Sync Bar, Demo Content Bar, Google Photos Picker Box & Settings Section Cards */
+.cloud-sync-bar,
+.demo-content-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(142, 190, 235, 0.42);
+  color: #25324d;
+}
+
+.demo-content-bar {
+  background-image: radial-gradient(ellipse 75% 140% at 10% 50%, rgba(236, 200, 90, 0.22), transparent 68%);
+  border-color: rgba(179, 157, 219, 0.48);
+}
+
+.picker-box,
+.settings-section-card {
+  background-color: rgba(255, 255, 255, 0.95);
+  background-image:
+    radial-gradient(ellipse 68% 130% at 6% 30%, rgba(142, 190, 235, 0.16), transparent 68%),
+    radial-gradient(ellipse 58% 120% at 94% 80%, rgba(179, 157, 219, 0.14), transparent 68%);
+  border-color: rgba(142, 190, 235, 0.44);
+  color: #25324d;
+}

@@ -1,11 +1,21 @@
 /**
  * Pin Studio Modal — Create & Edit Travel Pins in the Browser
- * Features client-side JPEG EXIF extraction, interactive "Pick on Map" coordinate mode,
- * trip selector + new trip creation, dynamic albums & dual-mode YouTube video builders.
+ * Features client-side JPEG EXIF extraction, Google Photos Picker integration
+ * (ACL-only default + opt-in canvas-scrubbed thumbnail, zero PII), interactive
+ * "Pick on Map" coordinate mode, trip selector + new trip creation, dynamic
+ * albums & dual-mode YouTube video builders, and strict storage sanitization.
  */
 
 import { extractPhotoExif } from "./exif.js";
-import { validatePin, extractYouTubeId, detectAlbumProvider } from "./data.js";
+import { getEffectivePhotosClientId } from "./config.js";
+import {
+  validatePin,
+  extractYouTubeId,
+  detectAlbumProvider,
+  isExpiringGooglePhotosUrl,
+  sanitizePinForStorage,
+  sanitizeTripForStorage,
+} from "./data.js";
 
 const TRIP_COLOR_PALETTE = [
   "#D46A4C", // Terracotta Roof / Sunset Coral
@@ -53,7 +63,9 @@ function generateId(prefix, title) {
 export function createPinEditor({
   backdropEl,
   modalEl,
+  photosPicker = null,
   onStartPickLocation,
+  onOpenPickerSettings,
   onSave,
   onDelete,
 }) {
@@ -62,7 +74,10 @@ export function createPinEditor({
   let availableAuthors = [];
   let activeTripPalette = TRIP_COLOR_PALETTE;
   let preservedPhotos = [];
+  let isCloudMode = false;
   let isTemporarilyHiddenForPick = false;
+  let isPickingPhotos = false;
+  let dateWasUserEdited = false;
 
   function buildSwatchPalette(themePalette) {
     const merged = [];
@@ -169,6 +184,9 @@ export function createPinEditor({
     const hasMatchingTrip = pin?.tripId && availableTrips.some((t) => t.id === pin.tripId);
     const selectedTripId = hasMatchingTrip ? pin.tripId : availableTrips[0]?.id || "__new__";
 
+    const hasPhotosClient = Boolean(getEffectivePhotosClientId());
+    const hasActiveToken = Boolean(photosPicker?.hasActiveToken?.());
+
     const tripOptions = availableTrips
       .map(
         (t) =>
@@ -181,8 +199,9 @@ export function createPinEditor({
       .join("");
 
     const palette = buildSwatchPalette(activeTripPalette);
-    const swatchesHtml = palette.map(
-      (hex, i) => `
+    const swatchesHtml = palette
+      .map(
+        (hex, i) => `
         <button
           type="button"
           class="color-swatch ${i === 0 ? "is-selected" : ""}"
@@ -192,10 +211,21 @@ export function createPinEditor({
           aria-label="Trip color ${hex}"
         ></button>
       `
-    ).join("");
+      )
+      .join("");
 
     const albumsHtml = (pin?.albums || []).map((a, idx) => renderAlbumRow(a, idx)).join("");
     const videosHtml = (pin?.videos || []).map((v, idx) => renderVideoRow(v, idx)).join("");
+    const existingThumb = String(pin?.thumbnail || "").trim();
+    const showThumbPreview = existingThumb.startsWith("data:image/");
+
+    const saveLabel = isEdit
+      ? isCloudMode
+        ? "Save Changes to Cloud"
+        : "Save Changes"
+      : isCloudMode
+        ? "Save Pin to Cloud"
+        : "Save Pin to Draft";
 
     modalEl.innerHTML = `
       <header class="modal-header">
@@ -214,24 +244,69 @@ export function createPinEditor({
       <div class="modal-body">
         <div id="editor-errors" class="form-errors" role="alert" hidden></div>
 
-        <!-- Client-side EXIF Dropzone -->
-        <div id="exif-dropzone" class="exif-dropzone" role="region" aria-label="Read JPEG EXIF metadata">
-          <div class="exif-dropzone__info">
-            <span class="exif-dropzone__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                <circle cx="12" cy="13" r="4"></circle>
-              </svg>
-            </span>
+        <!-- Media Import Tools: Local JPEG EXIF + Google Photos Picker -->
+        <div class="import-tools-stack">
+          <!-- Client-side EXIF Dropzone -->
+          <div id="exif-dropzone" class="exif-dropzone" role="region" aria-label="Read JPEG EXIF metadata">
+            <div class="exif-dropzone__info">
+              <span class="exif-dropzone__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+              <div>
+                <p class="exif-dropzone__title">Drop a JPEG to auto-fill GPS &amp; Date</p>
+                <p class="exif-dropzone__sub">Reads EXIF metadata locally in your browser — photos are never uploaded.</p>
+                <div id="exif-status" class="exif-status" hidden></div>
+              </div>
+            </div>
             <div>
-              <p class="exif-dropzone__title">Drop a JPEG to auto-fill GPS &amp; Date</p>
-              <p class="exif-dropzone__sub">Reads EXIF metadata locally in your browser — photos are never uploaded.</p>
-              <div id="exif-status" class="exif-status" hidden></div>
+              <input type="file" id="input-exif-file" accept=".jpg,.jpeg,image/jpeg" class="sr-only" />
+              <label for="input-exif-file" id="btn-exif-browse" class="btn btn--secondary btn--sm">Choose JPEG</label>
             </div>
           </div>
-          <div>
-            <input type="file" id="input-exif-file" accept=".jpg,.jpeg,image/jpeg" class="sr-only" />
-            <label for="input-exif-file" id="btn-exif-browse" class="btn btn--secondary btn--sm">Choose JPEG</label>
+
+          <!-- Google Photos Picker API Card (ACL-only default, zero PII) -->
+          <div id="photos-picker-box" class="picker-box" role="region" aria-label="Pick from Google Photos">
+            <div class="picker-box__head">
+              <div class="picker-box__title-group">
+                <span class="picker-box__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4.5" width="18" height="15" rx="2.5"></rect>
+                    <circle cx="8.8" cy="10" r="1.5"></circle>
+                    <path d="M21 16.5l-5-4.8-6.5 6.3"></path>
+                  </svg>
+                </span>
+                <div>
+                  <p class="picker-box__title">Google Photos Picker</p>
+                  <p class="picker-box__sub">Pull capture date privately without storing filenames, camera EXIF, or Google media IDs.</p>
+                </div>
+              </div>
+              <span class="picker-box__privacy-pill">Zero PII · ACL default</span>
+            </div>
+
+            <label class="picker-box__optin">
+              <input type="checkbox" id="picker-optin-thumb" />
+              <span>Generate EXIF-scrubbed preview thumbnail (off = ACL-only pin, zero image bytes saved)</span>
+            </label>
+
+            <div class="picker-box__actions">
+              ${
+                hasPhotosClient
+                  ? `<button type="button" id="btn-photos-picker" class="btn btn--secondary btn--sm">Pick from Google Photos</button>
+                     <button type="button" id="btn-picker-cancel" class="btn btn--ghost btn--sm" hidden>Cancel</button>
+                     <button type="button" id="btn-picker-revoke" class="btn btn--danger btn--sm" ${hasActiveToken ? "" : "hidden"}>Revoke Token</button>`
+                  : `<span class="picker-box__unconfigured">Add an OAuth Web Client ID in Settings to enable Google Photos Picker.</span>
+                     <button type="button" id="btn-picker-open-settings" class="btn btn--secondary btn--sm">Configure in Settings</button>`
+              }
+            </div>
+
+            <a id="picker-open-link" class="picker-box__fallback-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              Popup blocked? Open Google Photos Picker in a new tab ↗
+            </a>
+
+            <div id="picker-status" class="picker-status" role="status" aria-live="polite" hidden></div>
           </div>
         </div>
 
@@ -308,8 +383,18 @@ export function createPinEditor({
 
           <div class="form-field">
             <label for="input-pin-thumbnail" class="form-label">Cover Thumbnail Path or URL <span class="form-optional">(optional)</span></label>
-            <input type="text" id="input-pin-thumbnail" class="form-input" placeholder="assets/samples/kyoto.jpg or https://…" value="${escapeHtml(pin?.thumbnail || "")}" />
-            <p class="form-help">Leave blank to create a privacy-by-ACL pin with no public image committed to the repo.</p>
+            <input type="text" id="input-pin-thumbnail" class="form-input" placeholder="Leave blank for an ACL-only pin (no public image)" value="${escapeHtml(existingThumb)}" />
+            <div id="thumb-url-warning" class="exif-status is-warning" hidden>
+              Expiring Google Photos URLs stop loading after ~60 minutes and are stripped on save. Use a shared album link below or opt into an EXIF-scrubbed preview thumbnail above.
+            </div>
+            <div id="picker-thumb-preview" class="thumb-preview-bar" ${showThumbPreview ? "" : "hidden"}>
+              <img id="picker-thumb-preview-img" class="thumb-preview-bar__img" src="${showThumbPreview ? escapeHtml(existingThumb) : ""}" alt="Scrubbed thumbnail preview" />
+              <div class="thumb-preview-bar__meta">
+                <span class="thumb-preview-bar__label">EXIF-scrubbed preview thumbnail ready</span>
+                <button type="button" id="btn-clear-thumb" class="btn btn--ghost btn--sm">Clear (ACL-only)</button>
+              </div>
+            </div>
+            <p class="form-help">Leave blank to create a privacy-by-ACL pin with zero image bytes stored.</p>
           </div>
 
           <!-- Linked Albums Repeater -->
@@ -338,7 +423,7 @@ export function createPinEditor({
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button type="button" id="btn-cancel-editor" class="btn btn--secondary">Cancel</button>
-          <button type="submit" form="pin-editor-form" id="btn-save-pin" class="btn btn--primary">${isEdit ? "Save Changes" : "Save Pin to Draft"}</button>
+          <button type="submit" form="pin-editor-form" id="btn-save-pin" class="btn btn--primary">${saveLabel}</button>
         </div>
       </footer>
     `;
@@ -354,6 +439,147 @@ export function createPinEditor({
     statusEl.hidden = false;
   }
 
+  function showPickerStatus(message, isWarning = false) {
+    const statusEl = modalEl.querySelector("#picker-status");
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.classList.toggle("is-warning", isWarning);
+    statusEl.hidden = !message;
+  }
+
+  function updateThumbPreview(dataUrl) {
+    const bar = modalEl.querySelector("#picker-thumb-preview");
+    const img = modalEl.querySelector("#picker-thumb-preview-img");
+    if (!bar || !img) return;
+    if (dataUrl && dataUrl.startsWith("data:image/")) {
+      img.src = dataUrl;
+      bar.hidden = false;
+    } else {
+      img.removeAttribute("src");
+      bar.hidden = true;
+    }
+  }
+
+  function updateThumbnailWarning() {
+    const input = modalEl.querySelector("#input-pin-thumbnail");
+    const warnEl = modalEl.querySelector("#thumb-url-warning");
+    if (!input || !warnEl) return;
+    const val = input.value.trim();
+    warnEl.hidden = !isExpiringGooglePhotosUrl(val);
+    if (!val.startsWith("data:image/")) {
+      updateThumbPreview("");
+    }
+  }
+
+  function syncPickerButtons() {
+    const pickBtn = modalEl.querySelector("#btn-photos-picker");
+    const cancelBtn = modalEl.querySelector("#btn-picker-cancel");
+    const revokeBtn = modalEl.querySelector("#btn-picker-revoke");
+    if (pickBtn) {
+      pickBtn.disabled = isPickingPhotos;
+      pickBtn.textContent = isPickingPhotos ? "Waiting for Google Photos…" : "Pick from Google Photos";
+    }
+    if (cancelBtn) {
+      cancelBtn.hidden = !isPickingPhotos;
+    }
+    if (revokeBtn) {
+      revokeBtn.hidden = isPickingPhotos || !photosPicker?.hasActiveToken?.();
+    }
+  }
+
+  async function handleStartPhotosPick() {
+    if (!photosPicker || isPickingPhotos) return;
+    const clientId = getEffectivePhotosClientId();
+    if (!clientId) {
+      showPickerStatus("Configure a Google OAuth Web Client ID in Settings first.", true);
+      return;
+    }
+    photosPicker.setClientId?.(clientId);
+
+    const optInCheckbox = modalEl.querySelector("#picker-optin-thumb");
+    const generateThumbnail = Boolean(optInCheckbox?.checked);
+    const fallbackLink = modalEl.querySelector("#picker-open-link");
+    if (fallbackLink) {
+      fallbackLink.hidden = true;
+      fallbackLink.href = "#";
+    }
+
+    isPickingPhotos = true;
+    syncPickerButtons();
+    showPickerStatus("Opening Google Photos Picker…", false);
+
+    try {
+      const result = await photosPicker.pickPhotos({
+        generateThumbnail,
+        onStatus: (status) => {
+          if (!isOpen()) return;
+          if (status?.stage === "picking") {
+            if (status.popupBlocked && status.pickerUri && fallbackLink) {
+              fallbackLink.href = status.pickerUri;
+              fallbackLink.hidden = false;
+              showPickerStatus("Popup was blocked by your browser — use the link above to open Google Photos.", true);
+            } else {
+              showPickerStatus("Select your photos in Google Photos, then click Done…", false);
+            }
+          } else if (status?.stage === "loading" || status?.stage === "thumbnail") {
+            showPickerStatus(
+              generateThumbnail
+                ? "Scrubbing preview thumbnail via canvas (removing EXIF)…"
+                : "Reading capture dates and cleaning up picker session…",
+              false
+            );
+          }
+        },
+      });
+
+      if (!isOpen()) return;
+      if (fallbackLink) fallbackLink.hidden = true;
+
+      const dateInput = modalEl.querySelector("#input-pin-date");
+      if (result.earliestDate && dateInput && (!dateInput.value.trim() || (!editingPin && !dateWasUserEdited))) {
+        dateInput.value = result.earliestDate;
+      }
+
+      if (generateThumbnail && result.scrubbedThumbnailDataUrl) {
+        const thumbInput = modalEl.querySelector("#input-pin-thumbnail");
+        if (thumbInput) {
+          thumbInput.value = result.scrubbedThumbnailDataUrl;
+          updateThumbPreview(result.scrubbedThumbnailDataUrl);
+          updateThumbnailWarning();
+        }
+      }
+
+      const pickMapBtn = modalEl.querySelector("#btn-pick-on-map");
+      if (pickMapBtn) {
+        pickMapBtn.classList.add("is-highlighted");
+      }
+
+      const summaryParts = [
+        `Selected ${result.count} ${result.count === 1 ? "item" : "items"}`,
+        result.earliestDate ? `Date: ${result.earliestDate}` : null,
+        "Session deleted · Zero PII retained · Tap 'Pick on Map' to set location",
+      ].filter(Boolean);
+
+      const finalMsg = result.thumbnailWarning
+        ? `${summaryParts.join(" · ")} (${result.thumbnailWarning})`
+        : summaryParts.join(" · ");
+
+      showPickerStatus(finalMsg, Boolean(result.thumbnailWarning));
+    } catch (err) {
+      if (!isOpen()) return;
+      if (fallbackLink) fallbackLink.hidden = true;
+      const msg = err?.message || "Google Photos pick was cancelled.";
+      const isCancelled = err?.code === "cancelled" || /cancel/i.test(msg);
+      showPickerStatus(
+        isCancelled ? "Google Photos selection cancelled · Picker session deleted." : msg,
+        !isCancelled
+      );
+    } finally {
+      isPickingPhotos = false;
+      syncPickerButtons();
+    }
+  }
+
   async function handleExifFile(file) {
     if (!file) return;
     showExifStatus(`Reading EXIF from ${file.name}…`, false);
@@ -362,7 +588,6 @@ export function createPinEditor({
     const latInput = modalEl.querySelector("#input-pin-lat");
     const lngInput = modalEl.querySelector("#input-pin-lng");
     const dateInput = modalEl.querySelector("#input-pin-date");
-    const titleInput = modalEl.querySelector("#input-pin-title");
 
     const foundParts = [];
     if (result.lat !== null && result.lng !== null) {
@@ -375,16 +600,11 @@ export function createPinEditor({
       foundParts.push(`date ${result.date}`);
     }
 
-    if (titleInput && !titleInput.value.trim() && file.name) {
-      const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " ").trim();
-      if (cleanName) titleInput.value = cleanName;
-    }
-
     if (foundParts.length > 0) {
-      showExifStatus(`Extracted ${foundParts.join(" and ")} from ${file.name}.`, false);
+      showExifStatus(`Extracted ${foundParts.join(" and ")} locally (file never uploaded).`, false);
     } else {
       showExifStatus(
-        `No GPS or capture date found in ${file.name}. You can still pick coordinates on the map.`,
+        "No GPS or capture date found in that JPEG. You can still pick coordinates on the map.",
         true
       );
     }
@@ -411,7 +631,7 @@ export function createPinEditor({
       const newTripColor = modalEl.querySelector("#input-new-trip-color").value || TRIP_COLOR_PALETTE[0];
       if (newTripName) {
         tripId = generateId("trip", newTripName);
-        newTrip = { id: tripId, name: newTripName, color: newTripColor };
+        newTrip = sanitizeTripForStorage({ id: tripId, name: newTripName, color: newTripColor });
       } else {
         tripId = "";
       }
@@ -452,7 +672,7 @@ export function createPinEditor({
       });
     }
 
-    const pin = {
+    const rawPin = {
       id: editingPin?.id || generateId("pin", title),
       title,
       location,
@@ -466,8 +686,10 @@ export function createPinEditor({
       photos: preservedPhotos,
       albums,
       videos,
+      updatedAt: new Date().toISOString().slice(0, 10),
     };
 
+    const pin = sanitizePinForStorage(rawPin);
     return { pin, newTrip };
   }
 
@@ -492,6 +714,8 @@ export function createPinEditor({
     const tripSelect = modalEl.querySelector("#input-pin-trip");
     const newTripFields = modalEl.querySelector("#new-trip-fields");
     const colorInput = modalEl.querySelector("#input-new-trip-color");
+    const dateInput = modalEl.querySelector("#input-pin-date");
+    const thumbInput = modalEl.querySelector("#input-pin-thumbnail");
     const form = modalEl.querySelector("#pin-editor-form");
 
     fileInput?.addEventListener("change", () => {
@@ -515,6 +739,12 @@ export function createPinEditor({
       if (file) handleExifFile(file);
     });
 
+    dateInput?.addEventListener("change", () => {
+      dateWasUserEdited = true;
+    });
+
+    thumbInput?.addEventListener("input", updateThumbnailWarning);
+
     tripSelect?.addEventListener("change", () => {
       if (newTripFields) {
         newTripFields.hidden = tripSelect.value !== "__new__";
@@ -525,7 +755,7 @@ export function createPinEditor({
       modalEl.querySelectorAll(".color-swatch").forEach((s) => s.classList.remove("is-selected"));
     });
 
-    form?.addEventListener("submit", (event) => {
+    form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const { pin, newTrip } = collectFormPayload();
       const validation = validatePin(pin);
@@ -547,28 +777,90 @@ export function createPinEditor({
       }
 
       showFormErrors([]);
-      onSave?.({ pin, newTrip, isEdit: Boolean(editingPin) });
-      close();
+      const saveBtn = modalEl.querySelector("#btn-save-pin");
+      const prevLabel = saveBtn?.textContent || "Save";
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = isCloudMode ? "Saving to Cloud…" : "Saving…";
+      }
+
+      try {
+        await onSave?.({ pin, newTrip, isEdit: Boolean(editingPin) });
+        close();
+      } catch (err) {
+        showFormErrors([err?.message || "Could not save pin. Please try again."]);
+      } finally {
+        if (saveBtn && saveBtn.isConnected) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = prevLabel;
+        }
+      }
     });
   }
 
   // Delegated click & input handlers inside modal
-  modalEl.addEventListener("click", (event) => {
+  modalEl.addEventListener("click", async (event) => {
     if (event.target.closest("#btn-close-editor") || event.target.closest("#btn-cancel-editor")) {
       close();
+      return;
+    }
+
+    if (event.target.closest("#btn-photos-picker")) {
+      handleStartPhotosPick();
+      return;
+    }
+
+    if (event.target.closest("#btn-picker-cancel")) {
+      photosPicker?.cancelActivePick?.();
+      isPickingPhotos = false;
+      syncPickerButtons();
+      showPickerStatus("Cancelling Google Photos Picker and deleting session…", false);
+      return;
+    }
+
+    if (event.target.closest("#btn-picker-revoke")) {
+      try {
+        await photosPicker?.revokeSession?.();
+        syncPickerButtons();
+        showPickerStatus("Google Photos access token revoked from memory.", false);
+      } catch (err) {
+        showPickerStatus(err?.message || "Could not revoke token.", true);
+      }
+      return;
+    }
+
+    if (event.target.closest("#btn-picker-open-settings")) {
+      close();
+      onOpenPickerSettings?.();
+      return;
+    }
+
+    if (event.target.closest("#btn-clear-thumb")) {
+      const thumbInput = modalEl.querySelector("#input-pin-thumbnail");
+      if (thumbInput) thumbInput.value = "";
+      updateThumbPreview("");
+      updateThumbnailWarning();
       return;
     }
 
     if (event.target.closest("#btn-delete-pin") && editingPin) {
       const targetId = editingPin.id;
       const targetTitle = editingPin.title;
-      close();
-      onDelete?.(targetId, targetTitle);
+      const delBtn = modalEl.querySelector("#btn-delete-pin");
+      if (delBtn) delBtn.disabled = true;
+      try {
+        await onDelete?.(targetId, targetTitle);
+        close();
+      } catch (err) {
+        if (delBtn && delBtn.isConnected) delBtn.disabled = false;
+        showFormErrors([err?.message || "Could not delete pin."]);
+      }
       return;
     }
 
     const pickBtn = event.target.closest("#btn-pick-on-map");
     if (pickBtn) {
+      pickBtn.classList.remove("is-highlighted");
       isTemporarilyHiddenForPick = true;
       backdropEl.hidden = true;
       backdropEl.setAttribute("aria-hidden", "true");
@@ -682,13 +974,16 @@ export function createPinEditor({
     }
   });
 
-  function openCreate({ trips = [], authors = [], defaultCoords = null, tripPalette = null } = {}) {
+  function openCreate({ trips = [], authors = [], defaultCoords = null, tripPalette = null, cloudMode = false } = {}) {
     editingPin = null;
     availableTrips = trips;
     availableAuthors = authors;
     activeTripPalette = buildSwatchPalette(tripPalette);
     preservedPhotos = [];
+    isCloudMode = Boolean(cloudMode);
     isTemporarilyHiddenForPick = false;
+    isPickingPhotos = false;
+    dateWasUserEdited = false;
 
     const seed = defaultCoords
       ? { lat: Number(defaultCoords.lat.toFixed(6)), lng: Number(defaultCoords.lng.toFixed(6)) }
@@ -699,13 +994,16 @@ export function createPinEditor({
     modalEl.querySelector("#input-pin-title")?.focus();
   }
 
-  function openEdit(pin, { trips = [], authors = [], tripPalette = null } = {}) {
+  function openEdit(pin, { trips = [], authors = [], tripPalette = null, cloudMode = false } = {}) {
     editingPin = pin;
     availableTrips = trips;
     availableAuthors = authors;
     activeTripPalette = buildSwatchPalette(tripPalette);
     preservedPhotos = Array.isArray(pin.photos) ? pin.photos.map((p) => ({ ...p })) : [];
+    isCloudMode = Boolean(cloudMode);
     isTemporarilyHiddenForPick = false;
+    isPickingPhotos = false;
+    dateWasUserEdited = Boolean(pin?.date);
 
     renderForm(pin);
     backdropEl.hidden = false;
@@ -714,6 +1012,10 @@ export function createPinEditor({
   }
 
   function close() {
+    if (isPickingPhotos) {
+      photosPicker?.cancelActivePick?.();
+      isPickingPhotos = false;
+    }
     isTemporarilyHiddenForPick = false;
     if (backdropEl.hidden) return;
     backdropEl.hidden = true;
