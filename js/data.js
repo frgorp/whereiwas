@@ -738,29 +738,68 @@ export function validatePin(pin) {
   };
 }
 
+function collectFilterValues(pluralValue, singularValue, { lowercase = false } = {}) {
+  const result = new Set();
+
+  const addItem = (item) => {
+    const cleaned = cleanString(item);
+    if (!cleaned || cleaned.toLowerCase() === "all") return;
+    result.add(lowercase ? cleaned.toLowerCase() : cleaned);
+  };
+
+  const ingest = (source) => {
+    if (source == null) return;
+    if (Array.isArray(source) || source instanceof Set) {
+      for (const item of source) {
+        addItem(item);
+      }
+    } else {
+      addItem(source);
+    }
+  };
+
+  if (pluralValue !== undefined && pluralValue !== null) {
+    ingest(pluralValue);
+    if (result.size === 0 && singularValue !== undefined && singularValue !== null) {
+      ingest(singularValue);
+    }
+  } else {
+    ingest(singularValue);
+  }
+
+  return result;
+}
+
 export function filterPins(
   pins,
-  { query = "", tripId = "all", author = "all", mediaType = "all" } = {}
+  {
+    query = "",
+    tripId = "all",
+    tripIds = null,
+    author = "all",
+    authors = null,
+    mediaType = "all",
+  } = {}
 ) {
   if (!Array.isArray(pins)) return [];
 
   const normalizedQuery = cleanString(query).toLowerCase();
   const tokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
-  const normalizedTrip = cleanString(tripId);
-  const normalizedAuthor = cleanString(author).toLowerCase();
+  const selectedTrips = collectFilterValues(tripIds, tripId, { lowercase: false });
+  const selectedAuthors = collectFilterValues(authors, author, { lowercase: true });
   const normalizedMedia = cleanString(mediaType).toLowerCase() || "all";
 
   return pins.filter((pin) => {
     if (!pin || typeof pin !== "object") return false;
 
-    if (normalizedTrip && normalizedTrip.toLowerCase() !== "all") {
-      if (cleanString(pin.tripId) !== normalizedTrip) {
+    if (selectedTrips.size > 0) {
+      if (!selectedTrips.has(cleanString(pin.tripId))) {
         return false;
       }
     }
 
-    if (normalizedAuthor && normalizedAuthor !== "all") {
-      if (cleanString(pin.author).toLowerCase() !== normalizedAuthor) {
+    if (selectedAuthors.size > 0) {
+      if (!selectedAuthors.has(cleanString(pin.author).toLowerCase())) {
         return false;
       }
     }

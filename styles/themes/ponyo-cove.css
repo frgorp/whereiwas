@@ -147,8 +147,11 @@
 }
 
 .select-field__control {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23183B45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   border-width: 1.5px;
+}
+
+select.select-field__control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23183B45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
 .search-field__input {
@@ -204,13 +207,72 @@
   border-width: 1.5px;
   border-color: rgba(43, 155, 150, 0.28);
   background-color: #fffdf7;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23183B45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   color: var(--ink-primary);
 }
 
 .journal-drawer__header .journal-trip-select:hover,
 .journal-drawer__header .journal-trip-select:focus {
   border-color: rgba(43, 155, 150, 0.62);
+}
+
+/* Accessible Custom Multiselect (Playful Seaside Sticker Popover) */
+.multiselect__trigger {
+  border-width: 1.5px;
+  border-color: rgba(43, 155, 150, 0.28);
+  background-color: #fffdf7;
+  color: var(--ink-primary);
+}
+
+.multiselect.is-open .multiselect__trigger,
+.multiselect.has-selection .multiselect__trigger {
+  border-color: #228480;
+  box-shadow: 0 0 0 3px rgba(43, 155, 150, 0.18);
+}
+
+.multiselect__count {
+  background: #1f7b77;
+  color: #fffdf7;
+  border-radius: 999px;
+}
+
+.multiselect__menu {
+  background: #fffdf7;
+  border: 2px solid rgba(43, 155, 150, 0.34);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px #ffffff, var(--shadow-float);
+  color: var(--ink-primary);
+}
+
+.multiselect__actions {
+  background: rgba(43, 155, 150, 0.08);
+  border-bottom: 1.5px dashed rgba(43, 155, 150, 0.26);
+}
+
+.multiselect__action-btn {
+  color: #1c6d69;
+  border-radius: 999px;
+}
+
+.multiselect__action-btn:hover {
+  background: rgba(43, 155, 150, 0.16);
+  color: #144e4b;
+}
+
+.multiselect__option {
+  border-radius: 12px;
+  color: var(--ink-primary);
+}
+
+.multiselect__option:hover {
+  background: rgba(43, 155, 150, 0.12);
+}
+
+.multiselect__checkbox {
+  accent-color: #1f7b77;
+}
+
+.multiselect__option-count {
+  color: var(--ink-secondary);
 }
 
 /* Extra-Rounded Storybook Sticker Journal Cards */

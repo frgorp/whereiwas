@@ -153,7 +153,7 @@
   color: #3e574b;
 }
 
-.top-bar .select-field__control {
+.top-bar select.select-field__control {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23192D24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
@@ -297,7 +297,6 @@
 
 .journal-drawer__header .journal-trip-select {
   background-color: #f6f0e2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23192D24' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   border: 1px solid rgba(246, 240, 226, 0.38);
   color: #192d24;
   box-shadow: 0 1px 4px rgba(13, 25, 20, 0.22);
@@ -315,6 +314,79 @@
 
 .journal-drawer__header .journal-trip-row__dot {
   box-shadow: 0 0 0 2px rgba(246, 240, 226, 0.45);
+}
+
+/* Accessible Custom Multiselect (Birch-Parchment Triggers & Popovers inside Dark Cedar Headers) */
+.top-bar .multiselect__trigger,
+.journal-drawer__header .multiselect__trigger {
+  background-color: #f6f0e2;
+  color: #192d24;
+  border: 1px solid rgba(246, 240, 226, 0.38);
+  box-shadow: 0 1px 4px rgba(13, 25, 20, 0.22);
+}
+
+.top-bar .multiselect__trigger:hover,
+.journal-drawer__header .multiselect__trigger:hover {
+  background-color: #fbf7ed;
+  border-color: rgba(240, 215, 156, 0.65);
+}
+
+.top-bar .multiselect.is-open .multiselect__trigger,
+.top-bar .multiselect.has-selection .multiselect__trigger,
+.journal-drawer__header .multiselect.is-open .multiselect__trigger,
+.journal-drawer__header .multiselect.has-selection .multiselect__trigger {
+  border-color: #e6a875;
+  box-shadow: 0 0 0 3px rgba(240, 215, 156, 0.28);
+}
+
+.multiselect__label {
+  color: #192d24;
+}
+
+.multiselect__count {
+  background: #b53b2e;
+  color: #fff9f0;
+}
+
+.multiselect__menu {
+  background: #faf5ea;
+  border: 1.5px solid rgba(36, 62, 50, 0.36);
+  box-shadow: 0 14px 32px rgba(14, 27, 21, 0.3);
+  color: #192d24;
+}
+
+.multiselect__actions {
+  background: #efe7d6;
+  border-bottom: 1px solid rgba(36, 62, 50, 0.2);
+}
+
+.multiselect__action-btn {
+  color: #9f2e22;
+}
+
+.multiselect__action-btn:hover {
+  background: rgba(181, 59, 46, 0.12);
+  color: #7e2218;
+}
+
+.multiselect__option {
+  color: #192d24;
+}
+
+.multiselect__option:hover {
+  background: rgba(47, 110, 82, 0.12);
+}
+
+.multiselect__option-label {
+  color: #192d24;
+}
+
+.multiselect__option-count {
+  color: #3e574b;
+}
+
+.multiselect__checkbox {
+  accent-color: #244a38;
 }
 
 /* Warm Birch-Parchment Cards Below */

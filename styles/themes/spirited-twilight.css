@@ -268,6 +268,9 @@ code {
   background-color: #161d2c;
   color: #fbf0d9;
   border-color: rgba(242, 184, 75, 0.28);
+}
+
+select.select-field__control {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FBF0D9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
@@ -768,5 +771,72 @@ code {
 }
 
 .picker-box input[type="checkbox"] {
+  accent-color: #f2b84b;
+}
+
+/* Custom Multiselect Dropdowns (High-Contrast Sumi-Indigo & Lantern Gold) */
+.multiselect__trigger,
+.journal-drawer__header .multiselect__trigger {
+  background-color: #161d2c;
+  color: #fbf0d9;
+  border-color: rgba(242, 184, 75, 0.28);
+}
+
+.multiselect__trigger:hover,
+.multiselect.is-open .multiselect__trigger {
+  background-color: #1f283c;
+  border-color: rgba(242, 184, 75, 0.56);
+  color: #fbf0d9;
+}
+
+.multiselect.has-selection .multiselect__trigger {
+  background-color: #1e273b;
+  border-color: rgba(242, 184, 75, 0.58);
+  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.24);
+}
+
+.multiselect__count {
+  background: #f2b84b;
+  color: #161d2c;
+}
+
+.multiselect__menu {
+  background-color: #1b2436;
+  border-color: rgba(242, 184, 75, 0.36);
+  color: #fbf0d9;
+  box-shadow: 0 16px 36px rgba(4, 7, 14, 0.65), 0 0 18px rgba(242, 184, 75, 0.14);
+}
+
+.multiselect__actions {
+  background: #141b29;
+  border-bottom-color: rgba(242, 184, 75, 0.24);
+}
+
+.multiselect__action-btn {
+  color: #f2b84b;
+}
+
+.multiselect__action-btn:hover {
+  background: rgba(242, 184, 75, 0.16);
+  color: #ffd780;
+}
+
+.multiselect__option {
+  color: #fbf0d9;
+}
+
+.multiselect__option:hover {
+  background: rgba(242, 184, 75, 0.14);
+}
+
+.multiselect__option-label {
+  color: #fbf0d9;
+}
+
+.multiselect__option-count {
+  color: #d6c7aa;
+}
+
+.multiselect__checkbox {
   accent-color: #f2b84b;
 }

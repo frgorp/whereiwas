@@ -620,6 +620,215 @@ code {
   box-shadow: 0 0 0 3px var(--accent-primary-soft);
 }
 
+/* ==========================================================================
+   Accessible Custom Multiselect Dropdowns (Trips & Friends)
+   ========================================================================== */
+
+.multiselect {
+  position: relative;
+}
+
+.multiselect--journal {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.multiselect__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  background-image: none !important;
+  text-align: left;
+  min-width: 0;
+}
+
+.multiselect__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multiselect__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.multiselect__chevron {
+  flex-shrink: 0;
+  color: var(--ink-secondary);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.multiselect.is-open .multiselect__chevron {
+  transform: rotate(180deg);
+}
+
+.multiselect.is-open .multiselect__trigger,
+.multiselect.has-selection .multiselect__trigger {
+  border-color: var(--accent-coral);
+}
+
+.multiselect.has-selection .multiselect__trigger {
+  background-color: #fffcf5;
+}
+
+.multiselect__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 248px;
+  max-width: min(320px, calc(100vw - 24px));
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-medium);
+  background-color: var(--bg-paper);
+  background-image: var(--paper-grain);
+  color: var(--ink-primary);
+  box-shadow: inset 0 0 0 1px var(--border-paper-lip), var(--shadow-float);
+  overflow: hidden;
+  animation: fadeIn 0.14s ease;
+}
+
+.multiselect__menu.is-align-right {
+  left: auto;
+  right: 0;
+}
+
+.multiselect__menu.is-dropup {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.multiselect--journal .multiselect__menu {
+  left: 0;
+  right: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.multiselect__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--bg-parchment);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.multiselect__action-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-primary);
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.multiselect__action-btn:hover:not(:disabled) {
+  background: var(--accent-primary-soft);
+}
+
+.multiselect__action-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.multiselect__list {
+  max-height: 256px;
+  overflow-y: auto;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.multiselect__option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.14s ease;
+}
+
+.multiselect__option:hover {
+  background: var(--bg-sand);
+}
+
+.multiselect__option.is-checked {
+  background: var(--accent-primary-soft);
+}
+
+.multiselect__checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.multiselect__swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1.5px rgba(255, 253, 248, 0.9), 0 0 0 2.5px rgba(48, 72, 62, 0.14);
+}
+
+.multiselect__option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multiselect__option-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(48, 72, 62, 0.08);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.multiselect__empty {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
 .top-bar__actions {
   display: flex;
   align-items: center;
@@ -915,6 +1124,8 @@ code {
 }
 
 .journal-drawer__header {
+  position: relative;
+  z-index: 6;
   padding: 15px 15px 11px;
   border-bottom: 1px solid var(--border-hairline);
   box-shadow: 0 3px 0 -2px rgba(255, 253, 248, 0.7);
@@ -1138,6 +1349,11 @@ code {
   white-space: nowrap;
   box-shadow: var(--shadow-xs);
   transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.journal-trip-select.multiselect__trigger {
+  background-image: none !important;
+  padding: 0 10px 0 12px;
 }
 
 .journal-trip-select:hover {
@@ -3475,6 +3691,7 @@ code {
 
   .top-bar__filters {
     display: none;
+    position: relative;
     order: 3;
     flex-basis: 100%;
     max-width: none;
@@ -3485,6 +3702,38 @@ code {
 
   .top-bar.is-filters-open .top-bar__filters {
     display: flex;
+  }
+
+  .top-bar__filters .multiselect {
+    position: static;
+  }
+
+  .top-bar__filters .multiselect__menu {
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    min-width: 0;
+    width: auto;
+    max-width: none;
+  }
+
+  .multiselect__option {
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .multiselect__action-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .multiselect__list {
+    max-height: min(240px, 40dvh);
+  }
+
+  .multiselect__trigger {
+    font-size: 13px;
   }
 
   .atlas-shell.is-mobile-filters-open .map-floating-controls {
@@ -3745,6 +3994,10 @@ code {
 
   .journal-trip-row {
     margin-top: 6px;
+  }
+
+  .multiselect__list {
+    max-height: min(170px, 42dvh);
   }
 
   .viewer-sheet,

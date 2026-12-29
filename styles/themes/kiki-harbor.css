@@ -312,6 +312,9 @@
   background-color: #fffdf9;
   color: #1a2f42;
   border-color: rgba(44, 106, 160, 0.28);
+}
+
+select.select-field__control {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A2F42' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
 }
 
@@ -344,4 +347,65 @@
   background-image: radial-gradient(ellipse 65% 130% at 8% 30%, rgba(44, 106, 160, 0.1), transparent 68%);
   border-color: rgba(44, 106, 160, 0.28);
   color: #1a2f42;
+}
+
+/* Custom Multiselect Dropdowns (Adriatic Cobalt & Crimson Ribbon) */
+.multiselect__trigger,
+.journal-drawer__header .multiselect__trigger {
+  background-color: #fffdf9;
+  color: #1a2f42;
+  border-color: rgba(44, 106, 160, 0.28);
+}
+
+.multiselect__trigger:hover,
+.multiselect.is-open .multiselect__trigger {
+  border-color: rgba(44, 106, 160, 0.52);
+  background-color: #fffcf6;
+}
+
+.multiselect.has-selection .multiselect__trigger {
+  border-color: rgba(200, 71, 54, 0.48);
+  background-color: #fffaf4;
+}
+
+.multiselect__count {
+  background: #c84736;
+  color: #fffdf9;
+}
+
+.multiselect__menu {
+  background-color: #fffdf9;
+  border-color: rgba(44, 106, 160, 0.28);
+  color: #1a2f42;
+  box-shadow: 0 12px 28px rgba(26, 47, 66, 0.18), 0 0 0 1px rgba(255, 253, 249, 0.9);
+}
+
+.multiselect__actions {
+  background: #f6efe2;
+  border-bottom-color: rgba(44, 106, 160, 0.2);
+}
+
+.multiselect__action-btn {
+  color: #2c6aa0;
+}
+
+.multiselect__action-btn:hover {
+  background: rgba(44, 106, 160, 0.12);
+  color: #1a2f42;
+}
+
+.multiselect__option {
+  color: #1a2f42;
+}
+
+.multiselect__option:hover {
+  background: rgba(44, 106, 160, 0.1);
+}
+
+.multiselect__option-count {
+  color: #4a657d;
+}
+
+.multiselect__checkbox {
+  accent-color: #c84736;
 }

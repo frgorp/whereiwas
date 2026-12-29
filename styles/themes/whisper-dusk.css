@@ -143,6 +143,24 @@
   background-color: #fffdf9;
 }
 
+.multiselect__menu {
+  background-color: #fffaf4;
+  border-color: rgba(199, 109, 126, 0.36);
+}
+
+.multiselect__actions {
+  background: #fdf2e6;
+}
+
+.multiselect.has-selection .multiselect__trigger {
+  background-color: #fff6ee;
+  border-color: #c95d5b;
+}
+
+.multiselect__option.is-checked {
+  background: rgba(201, 93, 91, 0.14);
+}
+
 .journal-card {
   background: linear-gradient(135deg, #fffaf4 0%, #fdf4ea 100%);
   border-color: rgba(199, 109, 126, 0.2);

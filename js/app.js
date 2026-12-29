@@ -182,7 +182,9 @@ const dom = {
   filterSearch: document.getElementById("filter-search"),
   btnClearSearch: document.getElementById("btn-clear-search"),
   filterTrip: document.getElementById("filter-trip"),
+  filterTripMenu: document.getElementById("filter-trip-menu"),
   filterAuthor: document.getElementById("filter-author"),
+  filterAuthorMenu: document.getElementById("filter-author-menu"),
   filterMedia: document.getElementById("filter-media"),
   btnResetFilters: document.getElementById("btn-reset-filters"),
 
@@ -204,6 +206,7 @@ const dom = {
   journalTripRow: document.getElementById("journal-trip-row"),
   journalTripDot: document.getElementById("journal-trip-dot"),
   journalTripFilter: document.getElementById("journal-trip-filter"),
+  journalTripFilterMenu: document.getElementById("journal-trip-filter-menu"),
   cloudSyncBar: document.getElementById("cloud-sync-bar"),
   cloudSyncDot: document.getElementById("cloud-sync-dot"),
   cloudSyncLabel: document.getElementById("cloud-sync-label"),
@@ -282,8 +285,8 @@ const state = {
   filteredPins: [],
   filters: {
     query: "",
-    tripId: "all",
-    author: "all",
+    tripIds: new Set(),
+    authors: new Set(),
     mediaType: "all",
   },
   groupMode: "chronological",
@@ -364,8 +367,8 @@ function getUniqueAuthors(pins) {
 function hasActiveFilters() {
   return Boolean(
     state.filters.query.trim() ||
-      state.filters.tripId !== "all" ||
-      state.filters.author !== "all" ||
+      state.filters.tripIds.size > 0 ||
+      state.filters.authors.size > 0 ||
       state.filters.mediaType !== "all"
   );
 }
@@ -431,11 +434,10 @@ async function enterDemoContentMode({ closeSettings = true, silent = false } = {
     state.selectedPinId = null;
     if (dom.cloudSigninPrompt) dom.cloudSigninPrompt.hidden = true;
 
-    state.filters = { query: "", tripId: "all", author: "all", mediaType: "all" };
+    state.filters = { query: "", tripIds: new Set(), authors: new Set(), mediaType: "all" };
     dom.filterSearch.value = "";
-    dom.filterTrip.value = "all";
-    dom.filterAuthor.value = "all";
     dom.filterMedia.value = "all";
+    closeAllMultiselects();
 
     state.dataset = normalizeDataset(getDemoDataset());
 
@@ -481,11 +483,10 @@ function exitDemoContentMode({ silent = false } = {}) {
   }
   state.savedRealDataset = null;
 
-  state.filters = { query: "", tripId: "all", author: "all", mediaType: "all" };
+  state.filters = { query: "", tripIds: new Set(), authors: new Set(), mediaType: "all" };
   dom.filterSearch.value = "";
-  dom.filterTrip.value = "all";
-  dom.filterAuthor.value = "all";
   dom.filterMedia.value = "all";
+  closeAllMultiselects();
 
   updateDraftBar();
   updateCloudSyncUI();
@@ -831,6 +832,7 @@ function selectTheme(themeId, { persist = true, notify = false } = {}) {
 }
 
 function openSettingsModal({ focusSection = "" } = {}) {
+  closeAllMultiselects();
   dom.inputGmapsKey.value = getStoredApiKey();
   dom.inputGmapsMapId.value = getStoredMapId();
 
@@ -878,44 +880,221 @@ function closeSettingsModal() {
 // Filters & Dropdown Population
 // ---------------------------------------------------------------------------
 
-function populateFilterControls() {
-  const currentTrip = state.filters.tripId;
-  const currentAuthor = state.filters.author;
+// ---------------------------------------------------------------------------
+// Accessible Custom Multiselect Controls (Trips & Friends)
+// ---------------------------------------------------------------------------
 
-  // Trip dropdown
-  const tripOptions = [
-    '<option value="all">All trips</option>',
-    ...state.dataset.trips.map(
-      (t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`
-    ),
-  ];
-  dom.filterTrip.innerHTML = tripOptions.join("");
-  dom.filterTrip.value = state.dataset.trips.some((t) => t.id === currentTrip)
-    ? currentTrip
-    : "all";
-  state.filters.tripId = dom.filterTrip.value;
-
-  // Author dropdown
-  const authors = getUniqueAuthors(state.dataset.pins);
-  const authorOptions = [
-    '<option value="all">All friends</option>',
-    ...authors.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`),
-  ];
-  dom.filterAuthor.innerHTML = authorOptions.join("");
-  dom.filterAuthor.value = authors.includes(currentAuthor) ? currentAuthor : "all";
-  state.filters.author = dom.filterAuthor.value;
-
-  // Journal Trip Dropdown inside Drawer
-  renderJournalTripFilter();
+function getMultiselectContainers() {
+  return [
+    dom.filterTrip?.closest(".multiselect"),
+    dom.filterAuthor?.closest(".multiselect"),
+    dom.journalTripFilter?.closest(".multiselect"),
+  ].filter(Boolean);
 }
 
-function renderJournalTripFilter() {
+function closeAllMultiselects({ returnFocus = false } = {}) {
+  for (const wrapper of getMultiselectContainers()) {
+    const wasOpen = wrapper.classList.contains("is-open");
+    wrapper.classList.remove("is-open");
+    const trigger = wrapper.querySelector(".multiselect__trigger");
+    const menu = wrapper.querySelector(".multiselect__menu");
+    const listEl = menu?.querySelector(".multiselect__list");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+    if (menu) {
+      menu.hidden = true;
+      menu.classList.remove("is-align-right", "is-dropup");
+    }
+    if (listEl) {
+      listEl.style.maxHeight = "";
+    }
+    if (wasOpen && returnFocus) {
+      trigger?.focus();
+    }
+  }
+}
+
+function hasOpenMultiselect() {
+  return getMultiselectContainers().some((w) => w.classList.contains("is-open"));
+}
+
+function toggleMultiselect(wrapper) {
+  if (!wrapper) return;
+  const willOpen = !wrapper.classList.contains("is-open");
+  closeAllMultiselects();
+  if (!willOpen) return;
+
+  const trigger = wrapper.querySelector(".multiselect__trigger");
+  const menu = wrapper.querySelector(".multiselect__menu");
+  const listEl = menu?.querySelector(".multiselect__list");
+  if (!trigger || !menu) return;
+
+  wrapper.classList.add("is-open");
+  trigger.setAttribute("aria-expanded", "true");
+  menu.hidden = false;
+  menu.classList.remove("is-align-right", "is-dropup");
+
+  // Keep menu cleanly inside container & viewport vertically (flip upward in tight landscape)
+  if (listEl) {
+    const triggerRect = trigger.getBoundingClientRect();
+    const drawerEl = wrapper.closest(".journal-drawer");
+    const containerTop = drawerEl ? Math.max(0, drawerEl.getBoundingClientRect().top) : 0;
+    const containerBottom = drawerEl
+      ? Math.min(window.innerHeight, drawerEl.getBoundingClientRect().bottom)
+      : window.innerHeight;
+    const availableBelow = containerBottom - triggerRect.bottom - 14;
+    const availableAbove = triggerRect.top - containerTop - 14;
+    const actionsH = menu.querySelector(".multiselect__actions")?.getBoundingClientRect().height || 42;
+
+    let verticalBudget = availableBelow;
+    if (availableBelow < 150 && availableAbove > availableBelow) {
+      menu.classList.add("is-dropup");
+      verticalBudget = availableAbove;
+    }
+    const clampedListH = Math.max(44, Math.min(256, Math.floor(verticalBudget - actionsH - 12)));
+    listEl.style.maxHeight = `${clampedListH}px`;
+  }
+
+  // Keep desktop dropdown cleanly within viewport right edge
+  if (window.innerWidth > 860 && !wrapper.classList.contains("multiselect--journal")) {
+    const rect = menu.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 12) {
+      menu.classList.add("is-align-right");
+    }
+  }
+}
+
+function renderMultiselectList(menuEl, items, selectedSet, { emptyText = "No options available" } = {}) {
+  if (!menuEl) return;
+  const listEl = menuEl.querySelector(".multiselect__list");
+  const allBtn = menuEl.querySelector('[data-action="all"]');
+  const clearBtn = menuEl.querySelector('[data-action="clear"]');
+  if (!listEl) return;
+
+  if (allBtn) allBtn.disabled = items.length === 0 || selectedSet.size === items.length;
+  if (clearBtn) clearBtn.disabled = selectedSet.size === 0;
+
+  if (!items.length) {
+    listEl.innerHTML = `<div class="multiselect__empty">${escapeHtml(emptyText)}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items
+    .map((item) => {
+      const checked = selectedSet.has(item.value);
+      return `
+        <label class="multiselect__option ${checked ? "is-checked" : ""}" role="option" aria-selected="${checked ? "true" : "false"}">
+          <input type="checkbox" class="multiselect__checkbox" value="${escapeHtml(item.value)}" ${checked ? "checked" : ""} />
+          ${item.color ? `<span class="multiselect__swatch" style="background: ${escapeHtml(item.color)}" aria-hidden="true"></span>` : ""}
+          <span class="multiselect__option-label">${escapeHtml(item.label)}</span>
+          <span class="multiselect__option-count">${item.count}</span>
+        </label>
+      `;
+    })
+    .join("");
+}
+
+function updateMultiselectTrigger(triggerEl, selectedLabels, { allLabel, pluralNoun }) {
+  if (!triggerEl) return;
+  const wrapper = triggerEl.closest(".multiselect");
+  const labelEl = triggerEl.querySelector(".multiselect__label");
+  const countEl = triggerEl.querySelector(".multiselect__count");
+  const count = selectedLabels.length;
+
+  wrapper?.classList.toggle("has-selection", count > 0);
+
+  if (count === 0) {
+    if (labelEl) labelEl.textContent = allLabel;
+    if (countEl) {
+      countEl.textContent = "0";
+      countEl.hidden = true;
+    }
+    triggerEl.title = allLabel;
+  } else if (count === 1) {
+    if (labelEl) labelEl.textContent = selectedLabels[0];
+    if (countEl) {
+      countEl.textContent = "1";
+      countEl.hidden = true;
+    }
+    triggerEl.title = selectedLabels[0];
+  } else {
+    if (labelEl) labelEl.textContent = `${count} ${pluralNoun}`;
+    if (countEl) {
+      countEl.textContent = String(count);
+      countEl.hidden = false;
+    }
+    triggerEl.title = selectedLabels.join(", ");
+  }
+}
+
+function populateFilterControls() {
+  // Prune any selected trip/author no longer present in dataset
+  const validTripIds = new Set(state.dataset.trips.map((t) => t.id));
+  for (const id of [...state.filters.tripIds]) {
+    if (!validTripIds.has(id)) state.filters.tripIds.delete(id);
+  }
+
+  const authors = getUniqueAuthors(state.dataset.pins);
+  const validAuthors = new Set(authors);
+  for (const a of [...state.filters.authors]) {
+    if (!validAuthors.has(a)) state.filters.authors.delete(a);
+  }
+
+  // Compute pin counts per trip & per author
+  const countsByTrip = new Map();
+  const countsByAuthor = new Map();
+  for (const pin of state.dataset.pins) {
+    if (pin?.tripId) countsByTrip.set(pin.tripId, (countsByTrip.get(pin.tripId) || 0) + 1);
+    if (pin?.author) countsByAuthor.set(pin.author, (countsByAuthor.get(pin.author) || 0) + 1);
+  }
+
+  const tripItems = state.dataset.trips.map((t) => ({
+    value: t.id,
+    label: t.name,
+    color: t.color || "#D46A4C",
+    count: countsByTrip.get(t.id) || 0,
+  }));
+
+  const authorItems = authors.map((a) => ({
+    value: a,
+    label: a,
+    color: "",
+    count: countsByAuthor.get(a) || 0,
+  }));
+
+  const selectedTripNames = state.dataset.trips
+    .filter((t) => state.filters.tripIds.has(t.id))
+    .map((t) => t.name);
+
+  const selectedAuthorNames = authors.filter((a) => state.filters.authors.has(a));
+
+  // Top Bar Trip multiselect
+  renderMultiselectList(dom.filterTripMenu, tripItems, state.filters.tripIds, {
+    emptyText: "No trips pinned yet",
+  });
+  updateMultiselectTrigger(dom.filterTrip, selectedTripNames, {
+    allLabel: "All trips",
+    pluralNoun: "trips",
+  });
+
+  // Top Bar Friend multiselect
+  renderMultiselectList(dom.filterAuthorMenu, authorItems, state.filters.authors, {
+    emptyText: "No friends pinned yet",
+  });
+  updateMultiselectTrigger(dom.filterAuthor, selectedAuthorNames, {
+    allLabel: "All friends",
+    pluralNoun: "friends",
+  });
+
+  // Synced Journal Drawer Trip multiselect
+  renderJournalTripFilter(tripItems, selectedTripNames);
+}
+
+function renderJournalTripFilter(precomputedTripItems = null, precomputedSelectedNames = null) {
   if (!dom.journalTripRow || !dom.journalTripFilter) return;
 
   if (!state.dataset.trips.length) {
     dom.journalTripRow.hidden = true;
-    dom.journalTripFilter.innerHTML = '<option value="all">All trips</option>';
-    dom.journalTripFilter.value = "all";
+    closeAllMultiselects();
     if (dom.journalTripDot) {
       dom.journalTripDot.classList.add("is-neutral");
       dom.journalTripDot.style.removeProperty("--trip-color");
@@ -925,33 +1104,41 @@ function renderJournalTripFilter() {
 
   dom.journalTripRow.hidden = false;
 
-  const countsByTrip = new Map();
-  for (const pin of state.dataset.pins) {
-    if (!pin?.tripId) continue;
-    countsByTrip.set(pin.tripId, (countsByTrip.get(pin.tripId) || 0) + 1);
+  let tripItems = precomputedTripItems;
+  if (!tripItems) {
+    const countsByTrip = new Map();
+    for (const pin of state.dataset.pins) {
+      if (pin?.tripId) countsByTrip.set(pin.tripId, (countsByTrip.get(pin.tripId) || 0) + 1);
+    }
+    tripItems = state.dataset.trips.map((t) => ({
+      value: t.id,
+      label: t.name,
+      color: t.color || "#D46A4C",
+      count: countsByTrip.get(t.id) || 0,
+    }));
   }
 
-  const options = [
-    `<option value="all">All trips (${state.dataset.pins.length})</option>`,
-    ...state.dataset.trips.map((trip) => {
-      const count = countsByTrip.get(trip.id) || 0;
-      return `<option value="${escapeHtml(trip.id)}">${escapeHtml(trip.name)} (${count})</option>`;
-    }),
-  ];
-  dom.journalTripFilter.innerHTML = options.join("");
+  const selectedNames =
+    precomputedSelectedNames ||
+    state.dataset.trips.filter((t) => state.filters.tripIds.has(t.id)).map((t) => t.name);
 
-  const hasCurrent = state.dataset.trips.some((t) => t.id === state.filters.tripId);
-  const effectiveTripId = hasCurrent ? state.filters.tripId : "all";
-  dom.journalTripFilter.value = effectiveTripId;
+  renderMultiselectList(dom.journalTripFilterMenu, tripItems, state.filters.tripIds, {
+    emptyText: "No trips pinned yet",
+  });
+  updateMultiselectTrigger(dom.journalTripFilter, selectedNames, {
+    allLabel: `All trips (${state.dataset.pins.length})`,
+    pluralNoun: "trips",
+  });
 
   if (dom.journalTripDot) {
-    if (effectiveTripId === "all") {
-      dom.journalTripDot.classList.add("is-neutral");
-      dom.journalTripDot.style.removeProperty("--trip-color");
-    } else {
-      const activeTrip = state.dataset.trips.find((t) => t.id === effectiveTripId);
+    if (state.filters.tripIds.size === 1) {
+      const onlyId = [...state.filters.tripIds][0];
+      const activeTrip = state.dataset.trips.find((t) => t.id === onlyId);
       dom.journalTripDot.classList.remove("is-neutral");
       dom.journalTripDot.style.setProperty("--trip-color", activeTrip?.color || "#D46A4C");
+    } else {
+      dom.journalTripDot.classList.add("is-neutral");
+      dom.journalTripDot.style.removeProperty("--trip-color");
     }
   }
 }
@@ -1176,7 +1363,12 @@ function renderJournal() {
 // ---------------------------------------------------------------------------
 
 function applyFilters({ fitMap = false } = {}) {
-  state.filteredPins = filterPins(state.dataset.pins, state.filters);
+  state.filteredPins = filterPins(state.dataset.pins, {
+    query: state.filters.query,
+    tripIds: state.filters.tripIds,
+    authors: state.filters.authors,
+    mediaType: state.filters.mediaType,
+  });
   const tripColorMap = buildTripColorMap(state.dataset.trips);
 
   if (mapController) {
@@ -1190,21 +1382,21 @@ function applyFilters({ fitMap = false } = {}) {
     }
   }
 
-  renderJournalTripFilter();
+  populateFilterControls();
   renderJournal();
 }
 
 function resetFilters() {
-  state.filters = { query: "", tripId: "all", author: "all", mediaType: "all" };
+  state.filters = { query: "", tripIds: new Set(), authors: new Set(), mediaType: "all" };
   dom.filterSearch.value = "";
-  dom.filterTrip.value = "all";
-  dom.filterAuthor.value = "all";
   dom.filterMedia.value = "all";
+  closeAllMultiselects();
   applyFilters({ fitMap: true });
 }
 
 function openPinDetail(pin, { pan = true } = {}) {
   if (!pin) return;
+  closeAllMultiselects();
   state.selectedPinId = pin.id;
   mapController?.selectPin(pin.id);
   if (pan) {
@@ -1309,7 +1501,7 @@ function bindEvents() {
     dom.btnMobileFilters.setAttribute("aria-expanded", isOpen ? "true" : "false");
   });
 
-  // Filters
+  // Filters (search, media select, and custom Trip & Friend multiselects)
   dom.filterSearch.addEventListener("input", () => {
     state.filters.query = dom.filterSearch.value;
     applyFilters();
@@ -1320,26 +1512,73 @@ function bindEvents() {
     applyFilters();
     dom.filterSearch.focus();
   });
-  dom.filterTrip.addEventListener("change", () => {
-    state.filters.tripId = dom.filterTrip.value;
-    applyFilters({ fitMap: true });
-  });
-  dom.filterAuthor.addEventListener("change", () => {
-    state.filters.author = dom.filterAuthor.value;
-    applyFilters({ fitMap: true });
-  });
   dom.filterMedia.addEventListener("change", () => {
     state.filters.mediaType = dom.filterMedia.value;
     applyFilters();
   });
   dom.btnResetFilters.addEventListener("click", resetFilters);
 
-  // Journal Trip Dropdown in Drawer (bidirectionally synced with #filter-trip)
-  dom.journalTripFilter?.addEventListener("change", () => {
-    const tripId = dom.journalTripFilter.value || "all";
-    state.filters.tripId = tripId;
-    dom.filterTrip.value = tripId;
-    applyFilters({ fitMap: true });
+  // Wire all 3 custom multiselect widgets (#filter-trip, #filter-author, #journal-trip-filter)
+  for (const wrapper of getMultiselectContainers()) {
+    const trigger = wrapper.querySelector(".multiselect__trigger");
+    const menu = wrapper.querySelector(".multiselect__menu");
+    const filterType = trigger?.getAttribute("data-filter-type");
+
+    trigger?.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleMultiselect(wrapper);
+    });
+
+    menu?.addEventListener("click", (event) => {
+      const actionBtn = event.target.closest(".multiselect__action-btn");
+      if (!actionBtn) return;
+      const action = actionBtn.getAttribute("data-action");
+
+      if (filterType === "trip") {
+        if (action === "all") {
+          state.filters.tripIds = new Set(state.dataset.trips.map((t) => t.id));
+        } else if (action === "clear") {
+          state.filters.tripIds.clear();
+        }
+        applyFilters({ fitMap: true });
+      } else if (filterType === "author") {
+        if (action === "all") {
+          state.filters.authors = new Set(getUniqueAuthors(state.dataset.pins));
+        } else if (action === "clear") {
+          state.filters.authors.clear();
+        }
+        applyFilters();
+      }
+    });
+
+    menu?.addEventListener("change", (event) => {
+      const checkbox = event.target.closest(".multiselect__checkbox");
+      if (!checkbox) return;
+      const value = checkbox.value;
+
+      if (filterType === "trip") {
+        if (checkbox.checked) {
+          state.filters.tripIds.add(value);
+        } else {
+          state.filters.tripIds.delete(value);
+        }
+        applyFilters({ fitMap: true });
+      } else if (filterType === "author") {
+        if (checkbox.checked) {
+          state.filters.authors.add(value);
+        } else {
+          state.filters.authors.delete(value);
+        }
+        applyFilters();
+      }
+    });
+  }
+
+  // Close open multiselects when clicking anywhere outside
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".multiselect") && hasOpenMultiselect()) {
+      closeAllMultiselects();
+    }
   });
 
   // Journal Group Mode (Chronological vs By Trip)
@@ -1609,7 +1848,10 @@ function bindEvents() {
   dom.btnCancelPick.addEventListener("click", cancelPickLocation);
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    if (state.activePickSession) {
+    if (hasOpenMultiselect()) {
+      event.stopPropagation();
+      closeAllMultiselects({ returnFocus: true });
+    } else if (state.activePickSession) {
       cancelPickLocation();
     } else if (!dom.settingsBackdrop.hidden) {
       closeSettingsModal();
@@ -1650,6 +1892,7 @@ function bindEvents() {
 }
 
 function requestOpenCreatePin() {
+  closeAllMultiselects();
   if (state.demoContentActive) {
     showToast("Demo preview is read-only — exit Demo Mode to add your own memories.", "info", 4500, {
       replaceKey: "demo-readonly",
@@ -1670,6 +1913,7 @@ function requestOpenCreatePin() {
 }
 
 function requestOpenEditPin(pin) {
+  closeAllMultiselects();
   if (state.demoContentActive) {
     showToast("Demo preview is read-only — exit Demo Mode to add your own memories.", "info", 4500, {
       replaceKey: "demo-readonly",
@@ -1817,7 +2061,12 @@ async function init() {
     updateDraftBar();
     updateCloudSyncUI();
     populateFilterControls();
-    state.filteredPins = filterPins(state.dataset.pins, state.filters);
+    state.filteredPins = filterPins(state.dataset.pins, {
+      query: state.filters.query,
+      tripIds: state.filters.tripIds,
+      authors: state.filters.authors,
+      mediaType: state.filters.mediaType,
+    });
     renderJournal();
   }
 

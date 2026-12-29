@@ -15,7 +15,7 @@
   <!-- Hand-painted compass favicon (inline SVG data URI, zero external asset dependency) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23D46A4C'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23FBF6EB' stroke-width='1.75'/%3E%3Cpolygon points='16,8.5 19,16 16,23.5 13,16' fill='%23FBF6EB'/%3E%3Ccircle cx='16' cy='16' r='1.7' fill='%2322342E'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="styles/main.css?v=5" />
+  <link rel="stylesheet" href="styles/main.css?v=6" />
 </head>
 <body>
   <!-- Full-viewport interactive map canvas -->
@@ -83,18 +83,54 @@
             </button>
           </div>
 
-          <div class="select-field">
-            <label for="filter-trip" class="sr-only">Filter by trip</label>
-            <select id="filter-trip" class="select-field__control" aria-label="Filter by trip">
-              <option value="all">All trips</option>
-            </select>
+          <div class="select-field multiselect" data-multiselect="trip">
+            <button
+              type="button"
+              id="filter-trip"
+              class="select-field__control multiselect__trigger"
+              data-filter-type="trip"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="Filter by trips"
+            >
+              <span class="multiselect__label">All trips</span>
+              <span class="multiselect__count" hidden>0</span>
+              <svg class="multiselect__chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="filter-trip-menu" class="multiselect__menu" role="listbox" aria-multiselectable="true" aria-label="Filter by trips" hidden>
+              <div class="multiselect__actions">
+                <button type="button" class="multiselect__action-btn" data-action="all">Select all</button>
+                <button type="button" class="multiselect__action-btn" data-action="clear">Clear</button>
+              </div>
+              <div class="multiselect__list"></div>
+            </div>
           </div>
 
-          <div class="select-field">
-            <label for="filter-author" class="sr-only">Filter by friend</label>
-            <select id="filter-author" class="select-field__control" aria-label="Filter by friend">
-              <option value="all">All friends</option>
-            </select>
+          <div class="select-field multiselect" data-multiselect="author">
+            <button
+              type="button"
+              id="filter-author"
+              class="select-field__control multiselect__trigger"
+              data-filter-type="author"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="Filter by friends"
+            >
+              <span class="multiselect__label">All friends</span>
+              <span class="multiselect__count" hidden>0</span>
+              <svg class="multiselect__chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="filter-author-menu" class="multiselect__menu" role="listbox" aria-multiselectable="true" aria-label="Filter by friends" hidden>
+              <div class="multiselect__actions">
+                <button type="button" class="multiselect__action-btn" data-action="all">Select all</button>
+                <button type="button" class="multiselect__action-btn" data-action="clear">Clear</button>
+              </div>
+              <div class="multiselect__list"></div>
+            </div>
           </div>
 
           <div class="select-field">
@@ -300,12 +336,33 @@
           <button type="button" id="btn-exit-demo-content" class="btn btn--secondary btn--sm">Exit Demo</button>
         </div>
 
-        <!-- Journal trip filter dropdown (synced with #filter-trip) -->
+        <!-- Journal trip multiselect dropdown (bidirectionally synced with #filter-trip) -->
         <div class="journal-trip-row" id="journal-trip-row" hidden>
-          <span class="journal-trip-row__dot" id="journal-trip-dot" aria-hidden="true"></span>
-          <select id="journal-trip-filter" class="filter-select journal-trip-select" aria-label="Filter journal by trip">
-            <option value="all">All trips</option>
-          </select>
+          <span class="journal-trip-row__dot is-neutral" id="journal-trip-dot" aria-hidden="true"></span>
+          <div class="multiselect multiselect--journal" data-multiselect="journal-trip">
+            <button
+              type="button"
+              id="journal-trip-filter"
+              class="select-field__control journal-trip-select multiselect__trigger"
+              data-filter-type="trip"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="Filter journal by trips"
+            >
+              <span class="multiselect__label">All trips</span>
+              <span class="multiselect__count" hidden>0</span>
+              <svg class="multiselect__chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div id="journal-trip-filter-menu" class="multiselect__menu" role="listbox" aria-multiselectable="true" aria-label="Filter journal by trips" hidden>
+              <div class="multiselect__actions">
+                <button type="button" class="multiselect__action-btn" data-action="all">Select all</button>
+                <button type="button" class="multiselect__action-btn" data-action="clear">Clear</button>
+              </div>
+              <div class="multiselect__list"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -572,6 +629,6 @@
   <!-- Toast notifications -->
   <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
 
-  <script type="module" src="js/app.js?v=5"></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>
